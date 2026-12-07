@@ -57,6 +57,9 @@ return [
     */
     'modules_path' => app_path('Modules'),
 
+    // Tests only (phpunit.xml): run every module, whatever this project switched off in module.json.
+    'modules_all_enabled' => (bool) env('MODULES_ALL_ENABLED', false),
+
     /*
     | Modules that cannot be disabled from the Modules page.
     */

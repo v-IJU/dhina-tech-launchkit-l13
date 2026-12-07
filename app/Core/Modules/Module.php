@@ -29,10 +29,14 @@ final class Module
         public readonly bool $saasOnly = false,
     ) {}
 
-    public static function fromFile(string $jsonFile): self
+    /** @param  bool|null  $forceEnabled  tests only: ignore "enabled" in module.json (see ModuleManager) */
+    public static function fromFile(string $jsonFile, ?bool $forceEnabled = null): self
     {
         $data = json_decode((string) file_get_contents($jsonFile), true, flags: JSON_THROW_ON_ERROR);
         $path = dirname($jsonFile);
+        if ($forceEnabled !== null) {
+            $data['enabled'] = $forceEnabled;
+        }
 
         return new self(
             name: $data['name'] ?? basename($path),

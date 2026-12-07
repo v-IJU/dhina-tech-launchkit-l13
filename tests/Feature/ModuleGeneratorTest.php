@@ -78,6 +78,11 @@ class ModuleGeneratorTest extends TestCase
 
     public function test_module_enable_and_disable_commands(): void
     {
+        // A client project may have blog switched off: put module.json back exactly as it was.
+        $file = app_path('Modules/Blog/module.json');
+        $original = file_get_contents($file);
+        $this->beforeApplicationDestroyed(fn () => file_put_contents($file, $original));
+
         $this->artisan('module:disable', ['module' => 'blog'])->assertSuccessful();
         app(ModuleManager::class)->refresh();
         $this->assertFalse(app(ModuleManager::class)->isEnabled('blog'));

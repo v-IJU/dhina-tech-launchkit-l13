@@ -18,6 +18,9 @@ class ModuleManager
     /** @var Collection<string, Module>|null */
     private ?Collection $modules = null;
 
+    /** @var array<string, bool> modules switched on/off in this process while "all enabled" is active */
+    private array $switched = [];
+
     public function __construct(private readonly string $basePath) {}
 
     /**
@@ -28,8 +31,11 @@ class ModuleManager
         if ($this->modules === null) {
             $files = glob($this->basePath.'/*/module.json') ?: [];
 
+            // Tests run every module, whatever a client project switched off in module.json (MODULES_ALL_ENABLED
+            // in phpunit.xml), so the base's own tests stay green in every project.
+            $all = self::allEnabledForTests();
             $this->modules = collect($files)
-                ->map(fn (string $file) => Module::fromFile($file))
+                ->map(fn (string $file) => Module::fromFile($file, $all ? ($this->switched[basename(dirname($file))] ?? true) : null))
                 ->sortBy([['order', 'asc'], ['name', 'asc']])
                 ->keyBy('slug');
         }
@@ -103,8 +109,15 @@ class ModuleManager
         $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
         $data['enabled'] = $enabled;
         file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+        $this->switched[basename($module->path)] = $enabled;
 
         $this->refresh();
+    }
+
+    /** Only in the testing environment, only when phpunit.xml asks for it. */
+    public static function allEnabledForTests(): bool
+    {
+        return app()->environment('testing') && (bool) config('starter.modules_all_enabled');
     }
 
     public function refresh(): void

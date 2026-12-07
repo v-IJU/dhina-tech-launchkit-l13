@@ -1,0 +1,123 @@
+From dcdbed53bef6d2acb1582dfcaf63388495f029ca Mon Sep 17 00:00:00 2001
+From: a <a@a>
+Date: Mon, 7 Dec 2026 08:13:23 +0000
+Subject: [PATCH] Tests run with all modules enabled (MODULES_ALL_ENABLED)
+
+---
+ app/Core/Modules/Module.php           |  6 +++++-
+ app/Core/Modules/ModuleManager.php    | 15 ++++++++++++++-
+ config/starter.php                    |  3 +++
+ phpunit.xml                           |  1 +
+ tests/Feature/ModuleGeneratorTest.php |  5 +++++
+ 5 files changed, 28 insertions(+), 2 deletions(-)
+
+diff --git a/app/Core/Modules/Module.php b/app/Core/Modules/Module.php
+index 73fed24..6826cbc 100644
+--- a/app/Core/Modules/Module.php
++++ b/app/Core/Modules/Module.php
+@@ -29,10 +29,14 @@ public function __construct(
+         public readonly bool $saasOnly = false,
+     ) {}
+ 
+-    public static function fromFile(string $jsonFile): self
++    /** @param  bool|null  $forceEnabled  tests only: ignore "enabled" in module.json (see ModuleManager) */
++    public static function fromFile(string $jsonFile, ?bool $forceEnabled = null): self
+     {
+         $data = json_decode((string) file_get_contents($jsonFile), true, flags: JSON_THROW_ON_ERROR);
+         $path = dirname($jsonFile);
++        if ($forceEnabled !== null) {
++            $data['enabled'] = $forceEnabled;
++        }
+ 
+         return new self(
+             name: $data['name'] ?? basename($path),
+diff --git a/app/Core/Modules/ModuleManager.php b/app/Core/Modules/ModuleManager.php
+index 1443ad6..b38827a 100644
+--- a/app/Core/Modules/ModuleManager.php
++++ b/app/Core/Modules/ModuleManager.php
+@@ -18,6 +18,9 @@ class ModuleManager
+     /** @var Collection<string, Module>|null */
+     private ?Collection $modules = null;
+ 
++    /** @var array<string, bool> modules switched on/off in this process while "all enabled" is active */
++    private array $switched = [];
++
+     public function __construct(private readonly string $basePath) {}
+ 
+     /**
+@@ -28,8 +31,11 @@ public function all(): Collection
+         if ($this->modules === null) {
+             $files = glob($this->basePath.'/*/module.json') ?: [];
+ 
++            // Tests run every module, whatever a client project switched off in module.json (MODULES_ALL_ENABLED
++            // in phpunit.xml), so the base's own tests stay green in every project.
++            $all = self::allEnabledForTests();
+             $this->modules = collect($files)
+-                ->map(fn (string $file) => Module::fromFile($file))
++                ->map(fn (string $file) => Module::fromFile($file, $all ? ($this->switched[basename(dirname($file))] ?? true) : null))
+                 ->sortBy([['order', 'asc'], ['name', 'asc']])
+                 ->keyBy('slug');
+         }
+@@ -103,10 +109,17 @@ public function setEnabled(string $slug, bool $enabled): void
+         $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+         $data['enabled'] = $enabled;
+         file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
++        $this->switched[basename($module->path)] = $enabled;
+ 
+         $this->refresh();
+     }
+ 
++    /** Only in the testing environment, only when phpunit.xml asks for it. */
++    public static function allEnabledForTests(): bool
++    {
++        return app()->environment('testing') && (bool) config('starter.modules_all_enabled');
++    }
++
+     public function refresh(): void
+     {
+         $this->modules = null;
+diff --git a/config/starter.php b/config/starter.php
+index 9b8d369..2276187 100644
+--- a/config/starter.php
++++ b/config/starter.php
+@@ -57,6 +57,9 @@
+     */
+     'modules_path' => app_path('Modules'),
+ 
++    // Tests only (phpunit.xml): run every module, whatever this project switched off in module.json.
++    'modules_all_enabled' => (bool) env('MODULES_ALL_ENABLED', false),
++
+     /*
+     | Modules that cannot be disabled from the Modules page.
+     */
+diff --git a/phpunit.xml b/phpunit.xml
+index 49cbb7d..3b4ee24 100644
+--- a/phpunit.xml
++++ b/phpunit.xml
+@@ -28,6 +28,7 @@
+         <env name="DB_URL" value=""/>
+         <env name="MAIL_MAILER" value="array"/>
+         <env name="QUEUE_CONNECTION" value="sync"/>
++        <env name="MODULES_ALL_ENABLED" value="true"/>
+         <env name="IMPORT_QUEUE_CONNECTION" value=""/>
+         <env name="IMPORT_QUEUE" value="imports"/>
+         <env name="SESSION_DRIVER" value="array"/>
+diff --git a/tests/Feature/ModuleGeneratorTest.php b/tests/Feature/ModuleGeneratorTest.php
+index 4eb03d8..cc28ab2 100644
+--- a/tests/Feature/ModuleGeneratorTest.php
++++ b/tests/Feature/ModuleGeneratorTest.php
+@@ -78,6 +78,11 @@ public function test_invalid_input_is_refused(): void
+ 
+     public function test_module_enable_and_disable_commands(): void
+     {
++        // A client project may have blog switched off: put module.json back exactly as it was.
++        $file = app_path('Modules/Blog/module.json');
++        $original = file_get_contents($file);
++        $this->beforeApplicationDestroyed(fn () => file_put_contents($file, $original));
++
+         $this->artisan('module:disable', ['module' => 'blog'])->assertSuccessful();
+         app(ModuleManager::class)->refresh();
+         $this->assertFalse(app(ModuleManager::class)->isEnabled('blog'));
+-- 
+2.43.0
+

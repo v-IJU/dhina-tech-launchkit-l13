@@ -28,6 +28,7 @@
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="MODULES_ALL_ENABLED" value="true"/>
         <env name="IMPORT_QUEUE_CONNECTION" value=""/>
         <env name="IMPORT_QUEUE" value="imports"/>
         <env name="SESSION_DRIVER" value="array"/>
