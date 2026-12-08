@@ -28,9 +28,9 @@
                     <span class="stat-icon" style="background: {{ ['#2563eb', '#16a34a', '#7c3aed', '#ea580c'][$i] }}"><i
                             class="bi {{ $stat['icon'] }}"></i></span>
                     <div class="d-flex flex-column min-w-0">
-                        <span class="text-secondary small fw-medium">{{ __($stat['label']) }}</span>
+                        <span class="text-secondary small fw-medium">{{ trans_text($stat['label']) }}</span>
                         <span class="stat-value">{{ $stat['value'] }}</span>
-                        <span class="small text-secondary">{{ __($stat['hint']) }}</span>
+                        <span class="small text-secondary">{{ trans_text($stat['hint']) }}</span>
                     </div>
                 </div>
             </div>

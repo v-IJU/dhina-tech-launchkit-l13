@@ -64,7 +64,7 @@
             <nav class="sidebar-nav">
                 @foreach ($sidebar as $group)
                     <div data-group="{{ $group['title'] }}">
-                        <div class="nav-group-title">{{ __($group['title']) }}</div>
+                        <div class="nav-group-title">{{ trans_text($group['title']) }}</div>
                         @foreach ($group['items'] as $item)
                             @if ($item['children'])
                                 @php
@@ -76,25 +76,25 @@
                                 @endphp
                                 <button class="nav-link-app {{ $open ? 'parent-active' : '' }}" type="button"
                                     data-bs-toggle="collapse" data-bs-target="#{{ $collapseId }}"
-                                    aria-expanded="{{ $open ? 'true' : 'false' }}" title="{{ __($item['label']) }}">
+                                    aria-expanded="{{ $open ? 'true' : 'false' }}" title="{{ trans_text($item['label']) }}">
                                     <i class="bi {{ $item['icon'] }}"></i>
-                                    <span class="label">{{ __($item['label']) }}</span>
+                                    <span class="label">{{ trans_text($item['label']) }}</span>
                                     <i class="bi bi-chevron-right caret"></i>
                                 </button>
                                 <div class="collapse nav-children {{ $open ? 'show' : '' }}" id="{{ $collapseId }}">
                                     @foreach ($item['children'] as $child)
                                         <a href="{{ route($child['route']) }}"
-                                            class="nav-child {{ $activeChild === $child ? 'active' : '' }}">{{ __($child['label']) }}</a>
+                                            class="nav-child {{ $activeChild === $child ? 'active' : '' }}">{{ trans_text($child['label']) }}</a>
                                     @endforeach
                                 </div>
                             @else
                                 @php $isActive = $item['active'] && request()->routeIs($item['active']); @endphp
                                 <a href="{{ $item['route'] ? route($item['route']) : $item['url'] }}"
-                                    title="{{ __($item['label']) }}"
+                                    title="{{ trans_text($item['label']) }}"
                                     class="nav-link-app {{ $isActive ? 'active' : '' }}"
                                     @if ($isActive) aria-current="page" @endif>
                                     <i class="bi {{ $item['icon'] }}"></i>
-                                    <span class="label">{{ __($item['label']) }}</span>
+                                    <span class="label">{{ trans_text($item['label']) }}</span>
                                     @if ($item['key'] === 'inbox' && ($unreadMessages = \App\Modules\Inbox\Models\ContactMessage::unread()->count()))
                                         <span class="badge bg-danger rounded-pill">{{ $unreadMessages }}</span>
                                     @endif

@@ -12,7 +12,7 @@
     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
     foreach (['label', 'hint'] as $__prop) {
         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
-            $$__prop = __($$__prop);
+            $$__prop = trans_text($$__prop);
         }
     }
 @endphp

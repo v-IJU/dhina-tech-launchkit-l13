@@ -14,7 +14,7 @@
                     <span class="stat-icon" style="background: {{ $stat['color'] }}"><i
                             class="bi {{ $stat['icon'] }}"></i></span>
                     <div class="d-flex flex-column min-w-0">
-                        <span class="text-secondary small fw-medium">{{ __($stat['label']) }}</span>
+                        <span class="text-secondary small fw-medium">{{ trans_text($stat['label']) }}</span>
                         <span class="stat-value">{{ number_format($stat['value']) }}</span>
                         <span><span class="badge badge-soft-{{ $stat['tone'] }}">{{ $stat['note'] }}</span></span>
                     </div>
@@ -37,7 +37,7 @@
                 <div class="d-flex gap-4 mb-3">
                     @foreach ($chart['series'] as $series)
                         <div>
-                            <div class="small text-secondary">{{ __($series['label']) }}</div>
+                            <div class="small text-secondary">{{ trans_text($series['label']) }}</div>
                             <div class="fs-5 fw-bold">{{ number_format(array_sum($series['values'])) }}</div>
                         </div>
                     @endforeach
@@ -238,7 +238,7 @@
                                 <span
                                     class="d-flex align-items-center justify-content-center rounded-3 bg-{{ $action['tone'] }}-subtle text-{{ $action['tone'] }}-emphasis"
                                     style="width: 36px; height: 36px"><i class="bi {{ $action['icon'] }}"></i></span>
-                                <span class="small">{{ __($action['label']) }}</span>
+                                <span class="small">{{ trans_text($action['label']) }}</span>
                             </a>
                         </div>
                     @endforeach

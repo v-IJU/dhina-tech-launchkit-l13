@@ -84,3 +84,20 @@ if (! function_exists('absolute_url')) {
         return preg_match('#^(https?:)?//#i', $url) ? $url : url($url);
     }
 }
+
+if (! function_exists('trans_text')) {
+    /**
+     * Translate a label that comes from data or config (menu labels, option labels, component props).
+     * Unlike __(), always returns text: __('auth') would return the whole lang/en/auth.php array.
+     * Non-strings (null, HtmlString…) and untranslated texts come back unchanged.
+     */
+    function trans_text(mixed $value, array $replace = []): mixed
+    {
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+        $translated = __($value, $replace);
+
+        return is_string($translated) ? $translated : $value;
+    }
+}

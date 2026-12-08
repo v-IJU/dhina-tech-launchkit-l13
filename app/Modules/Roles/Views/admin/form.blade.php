@@ -84,8 +84,8 @@
                                             <th><label class="d-flex align-items-center gap-2"
                                                     style="cursor: pointer"><input type="checkbox"
                                                         class="form-check-input m-0" data-col-toggle="{{ $action }}"
-                                                        aria-label="{{ __('Grant :action on every module', ['action' => __(ucfirst($action))]) }}">
-                                                    {{ __(ucfirst($action)) }}</label></th>
+                                                        aria-label="{{ __('Grant :action on every module', ['action' => trans_text(ucfirst($action))]) }}">
+                                                    {{ trans_text(ucfirst($action)) }}</label></th>
                                         @endforeach
                                         <th>{{ __('All') }}</th>
                                     </tr>
@@ -94,7 +94,7 @@
                                     @foreach ($resources as $resource)
                                         <tr data-row>
                                             <td>
-                                                <div class="fw-semibold">{{ __($resource['label']) }}</div><code
+                                                <div class="fw-semibold">{{ trans_text($resource['label']) }}</div><code
                                                     class="text-secondary">{{ $resource['key'] }}.*</code>
                                             </td>
                                             @foreach ($actions as $action)
@@ -112,7 +112,7 @@
                                                 </td>
                                             @endforeach
                                             <td><input type="checkbox" class="form-check-input m-0" data-row-toggle
-                                                    aria-label="{{ __('All permissions for :module', ['module' => __($resource['label'])]) }}">
+                                                    aria-label="{{ __('All permissions for :module', ['module' => trans_text($resource['label'])]) }}">
                                             </td>
                                         </tr>
                                     @endforeach

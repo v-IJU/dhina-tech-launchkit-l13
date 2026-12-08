@@ -203,8 +203,8 @@
                                         <input type="hidden" name="context" value="{{ $context }}">
                                         <button class="btn btn-outline-secondary text-start w-100 h-100 p-3">
                                             <i class="bi bi-{{ $template['icon'] }} text-primary me-1"></i> <span
-                                                class="fw-semibold">{{ __($template['title']) }}</span>
-                                            <small class="d-block text-secondary mt-1">{{ __($template['text']) }}</small>
+                                                class="fw-semibold">{{ trans_text($template['title']) }}</span>
+                                            <small class="d-block text-secondary mt-1">{{ trans_text($template['text']) }}</small>
                                         </button>
                                     </form>
                                 </div>

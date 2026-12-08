@@ -6,7 +6,7 @@
 --}}
 @php
     // Title and breadcrumbs are translated here, so every page header is translated (lang/xx.json).
-    $title = __($title);
+    $title = trans_text($title);
 @endphp
 @section('title', $title)
 <div class="page-header">
@@ -18,9 +18,9 @@
                 @foreach ($breadcrumbs as $label => $url)
                     @if (is_string($label))
                         <li class="breadcrumb-item"><a href="{{ $url }}"
-                                class="text-secondary text-decoration-none">{{ __($label) }}</a></li>
+                                class="text-secondary text-decoration-none">{{ trans_text($label) }}</a></li>
                     @else
-                        <li class="breadcrumb-item text-secondary">{{ is_string($url) ? __($url) : $url }}</li>
+                        <li class="breadcrumb-item text-secondary">{{ trans_text($url) }}</li>
                     @endif
                 @endforeach
             </ol>

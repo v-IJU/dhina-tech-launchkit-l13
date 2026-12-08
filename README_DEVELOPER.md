@@ -2165,6 +2165,9 @@ abort(403, __('You cannot do that.'));
 throw ValidationException::withMessages(['email' => __('That email is taken.')]);
 ```
 
+- Translating a **value** (a label from config, a menu item, an option, a component prop)? Use
+  `trans_text($label)`, not `__($label)`: once `lang/en/*.php` exist, `__('auth')` returns the whole `auth.php`
+  array and the page crashes. `trans_text()` always returns text (the original if there's no translation).
 - Write the English text as the key. Never build sentences from pieces: word order differs per language.
 - Dates shown to users: `->translatedFormat('d M Y')` (month names follow the language).
 - Text that must never change (brand names, codes) needs nothing; `{{ 'Text' }}` also leaves it as is.

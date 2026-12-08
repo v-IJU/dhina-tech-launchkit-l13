@@ -9,8 +9,8 @@
             <i class="bi bi-grip-vertical drag-handle fs-5" title="{{ __('Drag to reorder') }}"></i>
             <span class="block-icon"><i class="bi {{ $def['icon'] }}"></i></span>
             <div class="min-w-0">
-                <div class="fw-semibold"><span data-block-number>1</span>. {{ __($def['label']) }}</div>
-                <small class="text-secondary d-block text-truncate">{{ __($def['description']) }}</small>
+                <div class="fw-semibold"><span data-block-number>1</span>. {{ trans_text($def['label']) }}</div>
+                <small class="text-secondary d-block text-truncate">{{ trans_text($def['description']) }}</small>
             </div>
         </div>
         <div class="d-flex gap-1">
@@ -41,7 +41,7 @@
                     <div class="{{ $wide ? 'col-12' : 'col-md-6' }}">
                         @switch($field['type'])
                             @case('editor')
-                                <label class="form-label" for="{{ $id }}">{{ __($field['label']) }}</label>
+                                <label class="form-label" for="{{ $id }}">{{ trans_text($field['label']) }}</label>
                                 <input type="hidden" id="{{ $id }}" name="{{ $fieldName }}"
                                     value="{{ $value }}">
                                 <trix-editor input="{{ $id }}" class="form-control trix-content"
@@ -49,12 +49,12 @@
                             @break
 
                             @case('textarea')
-                                <label class="form-label" for="{{ $id }}">{{ __($field['label']) }}</label>
+                                <label class="form-label" for="{{ $id }}">{{ trans_text($field['label']) }}</label>
                                 <textarea id="{{ $id }}" name="{{ $fieldName }}" rows="3" class="form-control">{{ $value }}</textarea>
                             @break
 
                             @case('select')
-                                <label class="form-label" for="{{ $id }}">{{ __($field['label']) }}</label>
+                                <label class="form-label" for="{{ $id }}">{{ trans_text($field['label']) }}</label>
                                 <select id="{{ $id }}" name="{{ $fieldName }}" class="form-select">
                                     @foreach ($field['options'] as $optValue => $optLabel)
                                         <option value="{{ $optValue }}" @selected((string) $value === (string) $optValue)>{{ $optLabel }}
@@ -69,7 +69,7 @@
                                     <input class="form-check-input" type="checkbox" role="switch" id="{{ $id }}"
                                         name="{{ $fieldName }}" value="1" @checked($value)>
                                     <label class="form-check-label"
-                                        for="{{ $id }}">{{ __($field['label']) }}</label>
+                                        for="{{ $id }}">{{ trans_text($field['label']) }}</label>
                                 </div>
                             @break
 
@@ -78,14 +78,14 @@
                             @break
 
                             @default
-                                <label class="form-label" for="{{ $id }}">{{ __($field['label']) }}</label>
+                                <label class="form-label" for="{{ $id }}">{{ trans_text($field['label']) }}</label>
                                 <input
                                     type="{{ $field['type'] === 'number' ? 'number' : ($field['type'] === 'url' ? 'url' : 'text') }}"
                                     id="{{ $id }}" name="{{ $fieldName }}" value="{{ $value }}"
                                     class="form-control">
                         @endswitch
                         @if (!empty($field['hint']))
-                            <div class="form-text">{{ __($field['hint']) }}</div>
+                            <div class="form-text">{{ trans_text($field['hint']) }}</div>
                         @endif
                     </div>
                 @endforeach

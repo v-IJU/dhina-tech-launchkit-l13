@@ -21,7 +21,7 @@
                         <tbody>
                             @foreach ($rows as $row)
                                 <tr>
-                                    <td class="fw-semibold text-nowrap">{{ __($row['label']) }}</td>
+                                    <td class="fw-semibold text-nowrap">{{ trans_text($row['label']) }}</td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">
                                             @foreach ($row['permissions'] as $perm)

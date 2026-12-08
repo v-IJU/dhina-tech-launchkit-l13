@@ -10,7 +10,7 @@
                     @foreach ($tabs as $key => $t)
                         <a href="{{ route('admin.settings.edit', ['tab' => $key]) }}"
                             class="list-group-item {{ $tab === $key ? 'active' : '' }}"><i class="bi {{ $t['icon'] }}"></i>
-                            {{ __($t['label']) }}</a>
+                            {{ trans_text($t['label']) }}</a>
                     @endforeach
                 </div>
             </div>
@@ -25,7 +25,7 @@
                             @php
                                 $value = $values[$key] ?? null;
                                 $col = !empty($field['span']) ? 'col-12' : 'col-md-6';
-                                $hint = isset($field['hint']) ? __($field['hint']) : null;
+                                $hint = isset($field['hint']) ? trans_text($field['hint']) : null;
                             @endphp
                             @switch($field['type'])
                                 @case('textarea')
@@ -41,7 +41,7 @@
                                 @case('checkboxes')
                                     @php $checked = array_filter(explode(',', (string) (is_array(old($key)) ? implode(',', old($key)) : $value))); @endphp
                                     <div class="{{ $col }}">
-                                        <span class="form-label d-block">{{ __($field['label']) }}</span>
+                                        <span class="form-label d-block">{{ trans_text($field['label']) }}</span>
                                         <div class="d-flex flex-wrap gap-2">
                                             @foreach ($field['options'] as $optValue => $optLabel)
                                                 <input type="checkbox" class="btn-check" name="{{ $key }}[]"
@@ -66,7 +66,7 @@
 
                                 @case('color')
                                     <div class="{{ $col }}">
-                                        <span class="form-label d-block">{{ __($field['label']) }}</span>
+                                        <span class="form-label d-block">{{ trans_text($field['label']) }}</span>
                                         <div class="d-flex gap-2">
                                             @foreach ($colors as $color)
                                                 <input type="radio" class="btn-check" name="{{ $key }}"

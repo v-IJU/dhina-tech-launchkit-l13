@@ -3,7 +3,7 @@
     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
     foreach (['search'] as $__prop) {
         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
-            $$__prop = __($$__prop);
+            $$__prop = trans_text($$__prop);
         }
     }
 @endphp
@@ -54,13 +54,13 @@
             @foreach ($table->filters() as $name => $filter)
                 <div>
                     <label class="form-label small text-secondary mb-1"
-                        for="dt_{{ $name }}">{{ __($filter['label']) }}</label>
+                        for="dt_{{ $name }}">{{ trans_text($filter['label']) }}</label>
                     <select name="{{ $name }}" id="dt_{{ $name }}" class="form-select"
                         style="min-width: 130px" data-datatable-filter>
                         <option value="">{{ __('All') }}</option>
                         @foreach ($filter['options'] as $value => $label)
                             <option value="{{ $value }}" @selected((string) $filter['value'] === (string) $value)>
-                                {{ is_string($label) ? __($label) : $label }}
+                                {{ trans_text($label) }}
                             </option>
                         @endforeach
                     </select>

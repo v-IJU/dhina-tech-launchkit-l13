@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Core\Localization\AdminLocales;
 use App\Core\Settings\SettingsRepository;
 use App\Models\User;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -68,6 +69,22 @@ class AdminLanguagesTest extends TestCase
         $admin->update(['locale' => 'ar']);
 
         $this->actingAs($admin)->get($this->admin(''))->assertOk()->assertSee('dir="rtl"', false);
+    }
+
+    public function test_labels_that_match_a_language_file_name_still_render(): void
+    {
+        // After `php artisan lang:publish`, __('auth') returns the whole lang/en/auth.php array.
+        app('translator')->addLines(['auth.failed' => 'These credentials do not match our records.'], 'en');
+        $this->assertIsArray(__('auth'));
+        $this->assertSame('auth', trans_text('auth'));
+        $this->assertNull(trans_text(null));
+
+        // Activity log named "auth" (sign-ins) appears as a filter option: the page used to crash here.
+        activity('auth')->log('Signed in');
+        $this->actingAs($this->superAdmin())->get($this->admin('activity'))->assertOk();
+
+        $html = Blade::render('<x-admin.form.select name="x" label="auth" :options="[\'a\' => \'auth\']" />');
+        $this->assertStringContainsString('>auth<', preg_replace('/\s+/', '', $html));
     }
 
     public function test_lang_missing_lists_and_writes_untranslated_texts(): void

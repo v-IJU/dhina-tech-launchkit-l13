@@ -68,7 +68,7 @@
                                     class="btn btn-outline-secondary w-100 text-start d-flex align-items-center gap-2"
                                     data-add-block="{{ $type }}">
                                     <i class="bi {{ $def['icon'] }}"></i><span
-                                        class="small text-truncate">{{ __($def['label']) }}</span>
+                                        class="small text-truncate">{{ trans_text($def['label']) }}</span>
                                 </button>
                             </div>
                         @endforeach

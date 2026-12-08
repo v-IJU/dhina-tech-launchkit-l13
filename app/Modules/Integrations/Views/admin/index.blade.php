@@ -61,12 +61,12 @@
                             <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-body-tertiary"
                                 style="width: 44px; height: 44px"><i class="bi {{ $provider['icon'] }} fs-4"></i></span>
                             <div>
-                                <h2 class="h6 fw-bold mb-0">{{ __($provider['label']) }}</h2>
+                                <h2 class="h6 fw-bold mb-0">{{ trans_text($provider['label']) }}</h2>
                                 <small
                                     class="text-secondary">{{ __(':key connected', ['key' => ($integrations[$key] ?? collect())->count()]) }}</small>
                             </div>
                         </div>
-                        <p class="small text-secondary flex-fill">{{ __($provider['description']) }}</p>
+                        <p class="small text-secondary flex-fill">{{ trans_text($provider['description']) }}</p>
                         @can('integrations.manage')
                             @if ($provider['oauth'])
                                 @if ($available)

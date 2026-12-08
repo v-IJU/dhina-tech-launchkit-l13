@@ -12,10 +12,10 @@
     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
     foreach (['label', 'hint', 'placeholder'] as $__prop) {
         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
-            $$__prop = __($$__prop);
+            $$__prop = trans_text($$__prop);
         }
     }
-    $options = collect($options)->map(fn($o) => is_string($o) ? __($o) : $o)->all();
+    $options = collect($options)->map(fn($o) => trans_text($o))->all();
 @endphp
 {{-- options: ['value' => 'Label'] --}}
 @php

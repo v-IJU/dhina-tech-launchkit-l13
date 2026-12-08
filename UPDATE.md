@@ -163,6 +163,9 @@ docker compose exec app php artisan test
         Settings hides SEO, Social links, Headless, Maintenance and the website language fields; they aren't
         validated or saved either. A settings tab or a single field with `'module' => 'x'` only shows when module x
         is on (`SettingDefinitions::tabs()`).
+      - **Fix (v1.5.2):** after `php artisan lang:publish`, pages could crash with "htmlspecialchars(): Argument #1
+        must be of type string, array given" when a label matched a language file name (Activity → filter option
+        `auth`). Labels from data now go through the new `trans_text()` helper, which always returns text.
 14. **Headless (only if the website is a separate Next.js / React app):** add the `FRONTEND_*`, `CORS_ALLOWED_ORIGINS`, `CONTENT_API_CACHE` lines from `.env.example`, then follow `HEADLESS.md`. Test: `curl http://localhost:8080/api/v1/content/site`. Without `FRONTEND_URL` nothing changes.
 15. Going live? Follow `DEPLOY.md` (first install, HTTPS, backups to S3, launch checklist).
 16. Optional demo customers: `docker compose exec app php artisan db:seed --class="App\Modules\Customers\Database\Seeders\CustomerSeeder"`, then sign in at `/account/login` with `demo@customer.test` / `Secret#123`.
