@@ -42,7 +42,7 @@ class CategoryController extends Controller implements HasMiddleware
     {
         Category::query()->create($this->validated($request));
 
-        return redirect()->route('admin.blog.categories.index')->with('success', 'Category created.');
+        return redirect()->route('admin.blog.categories.index')->with('success', __('Category created.'));
     }
 
     public function edit(Category $category): View
@@ -54,14 +54,14 @@ class CategoryController extends Controller implements HasMiddleware
     {
         $category->update($this->validated($request, $category));
 
-        return redirect()->route('admin.blog.categories.index')->with('success', 'Category saved.');
+        return redirect()->route('admin.blog.categories.index')->with('success', __('Category saved.'));
     }
 
     public function destroy(Category $category): RedirectResponse
     {
         $category->delete(); // posts keep existing, without a category
 
-        return back()->with('success', 'Category deleted.');
+        return back()->with('success', __('Category deleted.'));
     }
 
     /**

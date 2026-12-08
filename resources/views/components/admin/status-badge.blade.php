@@ -15,6 +15,8 @@
         'scheduled' => 'info',
     ];
     $key = is_bool($status) ? ($status ? 'active' : 'inactive') : strtolower((string) $status);
-    $label = is_bool($status) ? ($status ? 'Active' : 'Inactive') : \Illuminate\Support\Str::headline((string) $status);
+    $label = __(
+        is_bool($status) ? ($status ? 'Active' : 'Inactive') : \Illuminate\Support\Str::headline((string) $status),
+    );
 @endphp
 <span {{ $attributes->class(['badge', 'badge-soft-' . ($map[$key] ?? 'secondary')]) }}>{{ $label }}</span>

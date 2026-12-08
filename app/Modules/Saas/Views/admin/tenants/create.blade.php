@@ -3,7 +3,7 @@
 @section('content')
     <x-admin.page-header title="Onboard tenant" :breadcrumbs="['SaaS', 'Tenants' => route('admin.saas.tenants.index'), 'Onboard']">
         <a href="{{ route('admin.saas.tenants.index') }}" class="btn btn-outline-secondary"><i
-                class="bi bi-arrow-left me-1"></i> Back</a>
+                class="bi bi-arrow-left me-1"></i> {{ __('Back') }}</a>
     </x-admin.page-header>
 
     <form method="POST" action="{{ route('admin.saas.tenants.store') }}" novalidate>
@@ -14,29 +14,29 @@
                     subtitle="Creates a new database, runs every migration, sets up roles, menus and settings.">
                     <div class="row g-3">
                         <x-admin.form.input class="col-md-6" name="name" label="Company name" required
-                            placeholder="Acme Florists" />
+                            :placeholder="__('Acme Florists')" />
                         <div class="col-md-6">
-                            <label for="f_subdomain" class="form-label">Subdomain <span class="text-danger">*</span></label>
+                            <label for="f_subdomain" class="form-label">{{ __('Subdomain') }} <span
+                                    class="text-danger">*</span></label>
                             <div class="input-group">
                                 <input id="f_subdomain" name="subdomain" value="{{ old('subdomain') }}"
-                                    class="form-control @error('subdomain') is-invalid @enderror" placeholder="acme"
-                                    required>
+                                    class="form-control @error('subdomain') is-invalid @enderror"
+                                    placeholder="{{ __('acme') }}" required>
                                 <span class="input-group-text">.{{ config('tenancy.central_domains.0') }}</span>
                                 @error('subdomain')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            <div class="form-text">Lowercase letters, numbers and dashes. Also the tenant ID (database
-                                <code>{{ config('tenancy.database.prefix') }}acme</code>). Their own domain can be added
-                                later.</div>
+                            <div class="form-text">
+                                {{ __('Lowercase letters, numbers and dashes. Also the tenant ID (database') }}
+                                <code>{{ config('tenancy.database.prefix') }}acme</code>{{ __('). Their own domain can be added later.') }}
+                            </div>
                         </div>
-                        <x-admin.form.input class="col-md-6" name="gstin" label="Their GSTIN"
-                            placeholder="Optional, printed on invoices" />
-                        <x-admin.form.input class="col-md-6" name="domain" label="Their own domain"
-                            placeholder="Optional, e.g. www.acmeflorists.com"
+                        <x-admin.form.input class="col-md-6" name="gstin" label="Their GSTIN" :placeholder="__('Optional, printed on invoices')" />
+                        <x-admin.form.input class="col-md-6" name="domain" label="Their own domain" :placeholder="__('Optional, e.g. www.acmeflorists.com')"
                             hint="Point its DNS at this server. Can be added later too." />
                         <x-admin.form.textarea class="col-12" name="notes" label="Staff notes" rows="2"
-                            placeholder="Only visible in this console" />
+                            :placeholder="__('Only visible in this console')" />
                     </div>
                 </x-admin.card>
 
@@ -58,17 +58,16 @@
                         <x-admin.form.select name="plan_id" label="Plan" :options="$plans
                             ->mapWithKeys(fn($p) => [$p->id => $p->name . ' · ' . $p->formattedPrice() . '/month'])
                             ->all()" required />
-                        <x-admin.form.input name="trial_days" type="number" label="Free trial (days)"
-                            placeholder="Plan default"
+                        <x-admin.form.input name="trial_days" type="number" label="Free trial (days)" :placeholder="__('Plan default')"
                             hint="0 = no trial: they start as Active (record their payment afterwards)." />
                         <x-admin.form.checkbox name="with_demo" label="Add demo website content"
                             hint="Sample pages, services and posts to start from." />
                     </div>
                 </x-admin.card>
                 <div class="card card-body flex-grow-0 d-grid gap-2">
-                    <button class="btn btn-primary btn-lg fs-6" data-loading-text="Creating database…">Create
-                        tenant</button>
-                    <small class="text-secondary text-center">Takes a few seconds.</small>
+                    <button class="btn btn-primary btn-lg fs-6"
+                        data-loading-text="{{ __('Creating database…') }}">{{ __('Create tenant') }}</button>
+                    <small class="text-secondary text-center">{{ __('Takes a few seconds.') }}</small>
                 </div>
             </div>
         </div>

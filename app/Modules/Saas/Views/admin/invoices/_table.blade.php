@@ -2,14 +2,15 @@
     <table class="table align-middle">
         <thead>
             <tr>
-                <x-admin.datatable.th :table="$table" sort="number">Number</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="created_at">Date</x-admin.datatable.th>
-                <th>Tenant</th>
-                <th>Description</th>
-                <x-admin.datatable.th :table="$table" sort="total" class="text-end">Total</x-admin.datatable.th>
-                <th>Status</th>
-                <th>Gateway</th>
-                <th class="text-end">Actions</th>
+                <x-admin.datatable.th :table="$table" sort="number">{{ __('Number') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="created_at">{{ __('Date') }}</x-admin.datatable.th>
+                <th>{{ __('Tenant') }}</th>
+                <th>{{ __('Description') }}</th>
+                <x-admin.datatable.th :table="$table" sort="total"
+                    class="text-end">{{ __('Total') }}</x-admin.datatable.th>
+                <th>{{ __('Status') }}</th>
+                <th>{{ __('Gateway') }}</th>
+                <th class="text-end">{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -36,14 +37,14 @@
                     </td>
                     <td class="actions">
                         <a href="{{ route('admin.saas.invoices.show', $invoice) }}"
-                            class="btn btn-sm btn-icon btn-outline-secondary" aria-label="View invoice"
-                            data-bs-toggle="tooltip" title="View / print"><i class="bi bi-printer"></i></a>
+                            class="btn btn-sm btn-icon btn-outline-secondary" aria-label="{{ __('View invoice') }}"
+                            data-bs-toggle="tooltip" title="{{ __('View / print') }}"><i class="bi bi-printer"></i></a>
                         @can('saas.edit')
                             @if ($invoice->status === 'open')
                                 <form method="POST" action="{{ route('admin.saas.invoices.paid', $invoice) }}"
                                     class="d-inline">@csrf<button class="btn btn-sm btn-icon btn-outline-success"
-                                        aria-label="Mark paid" data-bs-toggle="tooltip" title="Mark paid"><i
-                                            class="bi bi-check2"></i></button></form>
+                                        aria-label="{{ __('Mark paid') }}" data-bs-toggle="tooltip"
+                                        title="{{ __('Mark paid') }}"><i class="bi bi-check2"></i></button></form>
                             @endif
                         @endcan
                     </td>

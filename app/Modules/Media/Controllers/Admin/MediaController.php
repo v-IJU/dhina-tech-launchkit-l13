@@ -82,14 +82,14 @@ class MediaController extends Controller implements HasMiddleware
             'alt' => ['nullable', 'string', 'max:255'],
         ]));
 
-        return back()->with('success', 'File details saved.');
+        return back()->with('success', __('File details saved.'));
     }
 
     public function destroy(MediaItem $item): RedirectResponse
     {
         $item->delete(); // the media library removes the files too
 
-        return redirect()->route('admin.media.index')->with('success', 'File deleted.');
+        return redirect()->route('admin.media.index')->with('success', __('File deleted.'));
     }
 
     /**

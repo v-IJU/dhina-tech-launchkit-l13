@@ -3,7 +3,8 @@
 @section('content')
     <x-admin.page-header title="Roles" :breadcrumbs="['Access control', 'Roles']">
         @can('roles.create')
-            <a href="{{ route('admin.roles.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Create role</a>
+            <a href="{{ route('admin.roles.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>
+                {{ __('Create role') }}</a>
         @endcan
     </x-admin.page-header>
 
@@ -26,22 +27,23 @@
                                 <code class="text-secondary">{{ $role->name }}</code>
                             </div>
                             @if ($system)
-                                <span class="badge badge-soft-secondary">System</span>
+                                <span class="badge badge-soft-secondary">{{ __('System') }}</span>
                             @endif
                         </div>
-                        <p class="text-secondary small mb-0 flex-fill">{{ $role->description ?: 'No description.' }}</p>
+                        <p class="text-secondary small mb-0 flex-fill">{{ $role->description ?: __('No description.') }}</p>
                         <div class="d-flex gap-4">
                             <div>
                                 <div class="fs-5 fw-bold">{{ $role->users_count }}</div><small
-                                    class="text-secondary">users</small>
+                                    class="text-secondary">{{ __('users') }}</small>
                             </div>
                             <div>
-                                <div class="fs-5 fw-bold">{{ $isSuper ? 'All' : $count }}</div><small
-                                    class="text-secondary">permissions</small>
+                                <div class="fs-5 fw-bold">{{ $isSuper ? __('All') : $count }}</div><small
+                                    class="text-secondary">{{ __('permissions') }}</small>
                             </div>
                         </div>
-                        <div class="progress" style="height: 6px" role="progressbar" aria-label="Share of permissions"
-                            aria-valuenow="{{ $count }}" aria-valuemin="0" aria-valuemax="{{ $total }}">
+                        <div class="progress" style="height: 6px" role="progressbar"
+                            aria-label="{{ __('Share of permissions') }}" aria-valuenow="{{ $count }}"
+                            aria-valuemin="0" aria-valuemax="{{ $total }}">
                             <div class="progress-bar"
                                 style="width: {{ $total ? round(($count / $total) * 100) : 0 }}%; background: {{ $role->color }}">
                             </div>
@@ -56,7 +58,7 @@
                     <div class="card-footer d-flex justify-content-between">
                         @can('roles.create')
                             <a href="{{ route('admin.roles.create', ['from' => $role->name]) }}"
-                                class="btn btn-sm btn-outline-secondary">Duplicate</a>
+                                class="btn btn-sm btn-outline-secondary">{{ __('Duplicate') }}</a>
                         @endcan
                         <div class="d-flex gap-2 ms-auto">
                             @if (!$system)
@@ -68,7 +70,7 @@
                             @endif
                             @can('roles.edit')
                                 <a href="{{ route('admin.roles.edit', $role) }}"
-                                    class="btn btn-sm btn-primary">{{ $isSuper ? 'View' : 'Edit permissions' }}</a>
+                                    class="btn btn-sm btn-primary">{{ $isSuper ? __('View') : __('Edit permissions') }}</a>
                             @endcan
                         </div>
                     </div>
@@ -83,8 +85,8 @@
                     style="min-height: 260px; border: 2px dashed var(--bs-border-color)">
                     <span class="d-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary"
                         style="width: 48px; height: 48px"><i class="bi bi-plus-lg fs-4"></i></span>
-                    <span class="fw-semibold text-body">Create new role</span>
-                    <small>Pick a name and tick the permissions it needs</small>
+                    <span class="fw-semibold text-body">{{ __('Create new role') }}</span>
+                    <small>{{ __('Pick a name and tick the permissions it needs') }}</small>
                 </a>
             </div>
         @endcan

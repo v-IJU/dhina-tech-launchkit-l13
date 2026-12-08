@@ -14,12 +14,12 @@
                 <a href="{{ route($editRoute, $translation) }}"
                     class="badge {{ $translation->status === 'published' ? 'badge-soft-success' : 'badge-soft-secondary' }} text-decoration-none"
                     data-bs-toggle="tooltip"
-                    title="{{ \App\Core\Localization\Locales::name($locale) }}: {{ $translation->status }}. Click to edit.">{{ strtoupper($locale) }}</a>
+                    title="{{ __(':locale: :status. Click to edit.', ['locale' => \App\Core\Localization\Locales::name($locale), 'status' => $translation->status]) }}">{{ strtoupper($locale) }}</a>
             @else
                 <form method="POST" action="{{ route($route, [$record, $locale]) }}" class="d-inline">
                     @csrf
                     <button class="badge badge-soft-warning border-0" data-bs-toggle="tooltip"
-                        title="Add {{ \App\Core\Localization\Locales::name($locale) }} translation">+
+                        title="{{ __('Add :locale translation', ['locale' => \App\Core\Localization\Locales::name($locale)]) }}">+
                         {{ strtoupper($locale) }}</button>
                 </form>
             @endif

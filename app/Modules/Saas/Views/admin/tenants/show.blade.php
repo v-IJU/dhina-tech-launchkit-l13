@@ -5,16 +5,17 @@
 @section('content')
     <x-admin.page-header :title="$tenant->name" :breadcrumbs="['SaaS', 'Tenants' => route('admin.saas.tenants.index'), $tenant->name]">
         <a href="{{ route('admin.saas.tenants.index') }}" class="btn btn-outline-secondary"><i
-                class="bi bi-arrow-left me-1"></i> Back</a>
+                class="bi bi-arrow-left me-1"></i> {{ __('Back') }}</a>
         <a href="{{ $tenant->url() }}" target="_blank" rel="noopener" class="btn btn-outline-secondary"><i
-                class="bi bi-globe me-1"></i> Website</a>
+                class="bi bi-globe me-1"></i> {{ __('Website') }}</a>
         @can('saas.edit')
             <form method="POST" action="{{ route('admin.saas.tenants.impersonate', $tenant) }}" class="d-inline" target="_blank">
                 @csrf
-                <button class="btn btn-outline-secondary"><i class="bi bi-box-arrow-up-right me-1"></i> Open as owner</button>
+                <button class="btn btn-outline-secondary"><i class="bi bi-box-arrow-up-right me-1"></i>
+                    {{ __('Open as owner') }}</button>
             </form>
             <a href="{{ route('admin.saas.tenants.edit', $tenant) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>
-                Edit</a>
+                {{ __('Edit') }}</a>
         @endcan
     </x-admin.page-header>
 
@@ -25,31 +26,35 @@
                     <span class="stat-icon" style="background: #2563eb"><i class="bi bi-building"></i></span>
                     <div class="flex-fill">
                         <div class="fs-5 fw-semibold">{{ $tenant->name }}</div>
-                        <div class="text-secondary small">{{ $tenant->email }} · ID <code>{{ $tenant->id }}</code> ·
-                            database <code>{{ $tenant->database()->getName() }}</code></div>
+                        <div class="text-secondary small">{{ __(':email · ID', ['email' => $tenant->email]) }}
+                            <code>{{ $tenant->id }}</code> {{ __('· database') }}
+                            <code>{{ $tenant->database()->getName() }}</code>
+                        </div>
                     </div>
                     @include('saas::admin._status', ['status' => $tenant->status])
                 </div>
                 <hr>
                 <div class="row g-3 small">
                     <div class="col-sm-6 col-lg-3">
-                        <div class="text-secondary">Plan</div>
+                        <div class="text-secondary">{{ __('Plan') }}</div>
                         <div class="fw-semibold">{{ $tenant->plan?->name ?? '—' }}</div>
                     </div>
                     <div class="col-sm-6 col-lg-3">
-                        <div class="text-secondary">Signed up</div>
+                        <div class="text-secondary">{{ __('Signed up') }}</div>
                         <div class="fw-semibold">{{ $tenant->created_at?->format('d M Y') }}</div>
                     </div>
                     <div class="col-sm-6 col-lg-3">
-                        <div class="text-secondary">{{ $tenant->status === 'trial' ? 'Trial ends' : 'Suspended' }}</div>
+                        <div class="text-secondary">{{ $tenant->status === 'trial' ? __('Trial ends') : __('Suspended') }}
+                        </div>
                         <div class="fw-semibold">
                             {{ ($tenant->status === 'trial' ? $tenant->trial_ends_at : $tenant->suspended_at)?->format('d M Y') ?? '—' }}
                         </div>
                     </div>
                     <div class="col-sm-6 col-lg-3">
-                        <div class="text-secondary">Owner</div>
+                        <div class="text-secondary">{{ __('Owner') }}</div>
                         <div class="fw-semibold">{{ $owner?->name ?? '—' }}</div>
-                        <div class="text-secondary">last sign-in {{ $owner?->last_login_at?->diffForHumans() ?? 'never' }}
+                        <div class="text-secondary">
+                            {{ __('last sign-in :last_login_at', ['last_login_at' => $owner?->last_login_at?->diffForHumans() ?? __('never')]) }}
                         </div>
                     </div>
                 </div>
@@ -59,8 +64,8 @@
                 @can('saas.edit')
                     <x-slot:actions>
                         <form method="POST" action="{{ route('admin.saas.tenants.usage', $tenant) }}">@csrf<button
-                                class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i> Measure
-                                now</button></form>
+                                class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>
+                                {{ __('Measure now') }}</button></form>
                     </x-slot:actions>
                 @endcan
                 <div class="row g-3">
@@ -90,10 +95,10 @@
                     <table class="table align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Plan</th>
-                                <th>Gateway</th>
-                                <th>Status</th>
-                                <th>Period</th>
+                                <th>{{ __('Plan') }}</th>
+                                <th>{{ __('Gateway') }}</th>
+                                <th>{{ __('Status') }}</th>
+                                <th>{{ __('Period') }}</th>
                                 <th class="text-end"></th>
                             </tr>
                         </thead>
@@ -115,11 +120,11 @@
                                             @can('saas.edit')
                                                 <form method="POST"
                                                     action="{{ route('admin.saas.subscriptions.cancel', $s) }}"
-                                                    data-confirm="Cancel this subscription?"
-                                                    data-confirm-body="It stops renewing. Access continues until the end of the paid period."
-                                                    data-confirm-button="Cancel subscription">
+                                                    data-confirm="{{ __('Cancel this subscription?') }}"
+                                                    data-confirm-body="{{ __('It stops renewing. Access continues until the end of the paid period.') }}"
+                                                    data-confirm-button="{{ __('Cancel subscription') }}">
                                                     @csrf <input type="hidden" name="at_period_end" value="1">
-                                                    <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                                                    <button class="btn btn-sm btn-outline-danger">{{ __('Cancel') }}</button>
                                                 </form>
                                             @endcan
                                         @endif
@@ -127,8 +132,9 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="small text-secondary">No subscription
-                                        yet{{ $tenant->status === 'trial' ? ' (on trial)' : '' }}.</td>
+                                    <td colspan="5" class="small text-secondary">
+                                        {{ __('No subscription yet:status.', ['status' => $tenant->status === 'trial' ? __(' (on trial)') : '']) }}
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -141,11 +147,11 @@
                     <table class="table align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Number</th>
-                                <th>Date</th>
-                                <th>Description</th>
-                                <th class="text-end">Total</th>
-                                <th>Status</th>
+                                <th>{{ __('Number') }}</th>
+                                <th>{{ __('Date') }}</th>
+                                <th>{{ __('Description') }}</th>
+                                <th class="text-end">{{ __('Total') }}</th>
+                                <th>{{ __('Status') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -162,7 +168,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="small text-secondary">No invoices yet.</td>
+                                    <td colspan="5" class="small text-secondary">{{ __('No invoices yet.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -182,8 +188,8 @@
                         <x-admin.form.select name="interval" label="Period" :options="['month' => 'One month', 'year' => 'One year']" value="month" />
                         <x-admin.form.input name="amount" type="number" label="Amount before tax" :value="\App\Modules\Saas\Support\Money::toMajor($tenant->plan?->price_monthly ?? 0)"
                             hint="Tax from Settings → Billing is added on the invoice." />
-                        <x-admin.form.input name="reference" label="Reference" placeholder="UTR / cheque no." />
-                        <button class="btn btn-success">Record payment</button>
+                        <x-admin.form.input name="reference" label="Reference" :placeholder="__('UTR / cheque no.')" />
+                        <button class="btn btn-success">{{ __('Record payment') }}</button>
                     </form>
                 </x-admin.card>
 
@@ -193,8 +199,8 @@
                             class="input-group">
                             @csrf
                             <input type="number" name="days" value="7" min="1" max="365"
-                                class="form-control" aria-label="Days">
-                            <button class="btn btn-outline-secondary">Extend trial (days)</button>
+                                class="form-control" aria-label="{{ __('Days') }}">
+                            <button class="btn btn-outline-secondary">{{ __('Extend trial (days)') }}</button>
                         </form>
                         <form method="POST" action="{{ route('admin.saas.tenants.suspend', $tenant) }}" class="d-grid"
                             data-confirm="{{ $tenant->isBlocked() ? 'Reactivate ' . $tenant->name . '?' : 'Suspend ' . $tenant->name . '?' }}"
@@ -202,7 +208,7 @@
                             data-confirm-button="{{ $tenant->isBlocked() ? 'Reactivate' : 'Suspend' }}">
                             @csrf
                             <button
-                                class="btn {{ $tenant->isBlocked() ? 'btn-outline-success' : 'btn-outline-danger' }}">{{ $tenant->isBlocked() ? 'Reactivate' : 'Suspend' }}</button>
+                                class="btn {{ $tenant->isBlocked() ? 'btn-outline-success' : 'btn-outline-danger' }}">{{ $tenant->isBlocked() ? __('Reactivate') : __('Suspend') }}</button>
                         </form>
                     </div>
                 </x-admin.card>
@@ -227,8 +233,8 @@
                         @csrf
                         <div class="input-group input-group-sm">
                             <input name="domain" class="form-control @error('domain') is-invalid @enderror"
-                                placeholder="admin.theircompany.com" aria-label="Custom domain">
-                            <button class="btn btn-outline-primary">Add</button>
+                                placeholder="{{ __('admin.theircompany.com') }}" aria-label="{{ __('Custom domain') }}">
+                            <button class="btn btn-outline-primary">{{ __('Add') }}</button>
                         </div>
                         @error('domain')
                             <div class="text-danger small mt-1">{{ $message }}</div>
@@ -238,8 +244,9 @@
             </x-admin.card>
 
             <x-admin.card title="Modules">
-                <div class="small text-secondary mb-2">Core modules + the plan's
-                    modules{{ $tenant->extra_modules ? ' + extras' : '' }}:</div>
+                <div class="small text-secondary mb-2">
+                    {{ __('Core modules + the plan\'s modules:extra_modules:', ['extra_modules' => $tenant->extra_modules ? __(' + extras') : '']) }}
+                </div>
                 <div class="d-flex flex-wrap gap-1">
                     @foreach ($modules as $slug => $module)
                         @php $on = in_array($slug, $tenant->moduleSlugs(), true); @endphp
@@ -261,11 +268,12 @@
                         class="d-flex flex-column gap-2">
                         @csrf @method('DELETE')
                         <input name="confirm" class="form-control @error('confirm') is-invalid @enderror"
-                            placeholder="Type {{ $tenant->id }} to confirm" aria-label="Confirm tenant ID">
+                            placeholder="{{ __('Type :id to confirm', ['id' => $tenant->id]) }}"
+                            aria-label="{{ __('Confirm tenant ID') }}">
                         @error('confirm')
                             <div class="text-danger small">{{ $message }}</div>
                         @enderror
-                        <button class="btn btn-danger">Delete tenant and database</button>
+                        <button class="btn btn-danger">{{ __('Delete tenant and database') }}</button>
                     </form>
                 </x-admin.card>
             @endcan

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-bs-theme="light">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+    dir="{{ \App\Core\Localization\Locales::dir(app()->getLocale()) }}" data-bs-theme="light">
 
 <head>
     <meta charset="utf-8">
@@ -14,7 +15,8 @@
             content="{{ json_encode(['key' => config('reverb.apps.apps.0.key'), 'host' => config('reverb.apps.apps.0.options.host'), 'port' => (int) config('reverb.apps.apps.0.options.port'), 'scheme' => config('reverb.apps.apps.0.options.scheme')]) }}">
     @endif
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title', 'Dashboard') · {{ setting('site_name', config('app.name')) }} Admin</title>
+    <title>@yield('title', 'Dashboard') {{ __('· :site_name Admin', ['site_name' => setting('site_name', config('app.name'))]) }}
+    </title>
     @if ($favicon = setting('favicon'))
         <link rel="icon" href="{{ $favicon }}">
     @endif
@@ -35,17 +37,16 @@
 <body>
     @if (session('impersonator_id'))
         <div class="impersonation-bar">
-            <span><i class="bi bi-person-badge me-1"></i> You are signed in as
-                <strong>{{ auth()->user()->name }}</strong>.</span>
+            <span><i class="bi bi-person-badge me-1"></i> {!! __('You are signed in as <strong>:name</strong>.', ['name' => e(auth()->user()->name)]) !!}</span>
             <form method="POST" action="{{ route('admin.users.impersonate.stop') }}">
                 @csrf
-                <button class="btn btn-sm btn-light">Return to my account</button>
+                <button class="btn btn-sm btn-light">{{ __('Return to my account') }}</button>
             </form>
         </div>
     @endif
 
     <div class="app">
-        <aside class="app-sidebar" aria-label="Admin navigation">
+        <aside class="app-sidebar" aria-label="{{ __('Admin navigation') }}">
             <a href="{{ route('admin.dashboard') }}" class="brand">
                 <span class="brand-logo">
                     @if ($logo = setting('logo'))
@@ -56,14 +57,14 @@
                 </span>
                 <span class="brand-text d-flex flex-column lh-sm">
                     <span class="fw-bold">{{ setting('site_name', config('app.name')) }}</span>
-                    <small style="color: var(--app-sidebar-muted)">Admin panel</small>
+                    <small style="color: var(--app-sidebar-muted)">{{ __('Admin panel') }}</small>
                 </span>
             </a>
 
             <nav class="sidebar-nav">
                 @foreach ($sidebar as $group)
                     <div data-group="{{ $group['title'] }}">
-                        <div class="nav-group-title">{{ $group['title'] }}</div>
+                        <div class="nav-group-title">{{ __($group['title']) }}</div>
                         @foreach ($group['items'] as $item)
                             @if ($item['children'])
                                 @php
@@ -75,24 +76,25 @@
                                 @endphp
                                 <button class="nav-link-app {{ $open ? 'parent-active' : '' }}" type="button"
                                     data-bs-toggle="collapse" data-bs-target="#{{ $collapseId }}"
-                                    aria-expanded="{{ $open ? 'true' : 'false' }}" title="{{ $item['label'] }}">
+                                    aria-expanded="{{ $open ? 'true' : 'false' }}" title="{{ __($item['label']) }}">
                                     <i class="bi {{ $item['icon'] }}"></i>
-                                    <span class="label">{{ $item['label'] }}</span>
+                                    <span class="label">{{ __($item['label']) }}</span>
                                     <i class="bi bi-chevron-right caret"></i>
                                 </button>
                                 <div class="collapse nav-children {{ $open ? 'show' : '' }}" id="{{ $collapseId }}">
                                     @foreach ($item['children'] as $child)
                                         <a href="{{ route($child['route']) }}"
-                                            class="nav-child {{ $activeChild === $child ? 'active' : '' }}">{{ $child['label'] }}</a>
+                                            class="nav-child {{ $activeChild === $child ? 'active' : '' }}">{{ __($child['label']) }}</a>
                                     @endforeach
                                 </div>
                             @else
                                 @php $isActive = $item['active'] && request()->routeIs($item['active']); @endphp
                                 <a href="{{ $item['route'] ? route($item['route']) : $item['url'] }}"
-                                    title="{{ $item['label'] }}" class="nav-link-app {{ $isActive ? 'active' : '' }}"
+                                    title="{{ __($item['label']) }}"
+                                    class="nav-link-app {{ $isActive ? 'active' : '' }}"
                                     @if ($isActive) aria-current="page" @endif>
                                     <i class="bi {{ $item['icon'] }}"></i>
-                                    <span class="label">{{ $item['label'] }}</span>
+                                    <span class="label">{{ __($item['label']) }}</span>
                                     @if ($item['key'] === 'inbox' && ($unreadMessages = \App\Modules\Inbox\Models\ContactMessage::unread()->count()))
                                         <span class="badge bg-danger rounded-pill">{{ $unreadMessages }}</span>
                                     @endif
@@ -110,9 +112,9 @@
             </nav>
 
             <div class="sidebar-footer">
-                Signed in as <strong
-                    class="text-white">{{ auth()->user()->getRoleNames()->map(fn($r) => \Illuminate\Support\Str::headline($r))->join(', ') ?: 'No role' }}</strong><br>
-                Laravel {{ app()->version() }} · PHP {{ PHP_MAJOR_VERSION }}.{{ PHP_MINOR_VERSION }}
+                {{ __('Signed in as') }} <strong
+                    class="text-white">{{ auth()->user()->getRoleNames()->map(fn($r) => \Illuminate\Support\Str::headline($r))->join(', ') ?: __('No role') }}</strong><br>
+                {{ __('Laravel :version · PHP :value.:value2', ['version' => app()->version(), 'value' => PHP_MAJOR_VERSION, 'value2' => PHP_MINOR_VERSION]) }}
             </div>
         </aside>
         <div class="sidebar-backdrop"></div>
@@ -120,15 +122,15 @@
         <div class="app-main">
             <header class="app-topbar">
                 <button class="btn btn-icon btn-link text-body" type="button" data-sidebar-toggle
-                    aria-label="Toggle sidebar">
+                    aria-label="{{ __('Toggle sidebar') }}">
                     <i class="bi bi-list fs-4"></i>
                 </button>
 
                 <div class="position-relative d-none d-md-block" style="width: 360px" data-menu-search-wrap>
-                    <label for="menuSearch" class="visually-hidden">Search pages</label>
+                    <label for="menuSearch" class="visually-hidden">{{ __('Search pages') }}</label>
                     <i class="bi bi-search position-absolute text-secondary" style="left: 12px; top: 11px"></i>
                     <input id="menuSearch" type="search" class="form-control ps-5 bg-body-tertiary"
-                        placeholder="Search pages…  ( / )" autocomplete="off" data-menu-search>
+                        placeholder="{{ __('Search pages… ( / )') }}" autocomplete="off" data-menu-search>
                     <div class="dropdown-menu w-100 mt-1" data-menu-results></div>
                 </div>
 
@@ -137,13 +139,13 @@
                         {{-- SaaS: this tenant's plan and status, links to Billing --}}
                         <a href="{{ Route::has('admin.billing.index') ? route('admin.billing.index') : '#' }}"
                             class="btn btn-sm rounded-pill d-none d-md-inline-flex align-items-center gap-2 me-1 {{ ['trial' => 'btn-outline-info', 'active' => 'btn-outline-success', 'past_due' => 'btn-outline-warning'][$saasTenant->status] ?? 'btn-outline-danger' }}"
-                            data-bs-toggle="tooltip" title="Your plan. Click for billing, usage and invoices.">
+                            data-bs-toggle="tooltip"
+                            title="{{ __('Your plan. Click for billing, usage and invoices.') }}">
                             <i class="bi bi-stars"></i>
-                            {{ $saasTenant->plan?->name ?? 'No plan' }}
+                            {{ $saasTenant->plan?->name ?? __('No plan') }}
                             <span class="opacity-75">·
                                 @if ($saasTenant->status === 'trial')
-                                    Trial, {{ $saasTenant->trialDaysLeft() }}
-                                    {{ \Illuminate\Support\Str::plural('day', $saasTenant->trialDaysLeft()) }} left
+                                    {{ __('Trial, :trial_days_left :trial_days_left2 left', ['trial_days_left' => $saasTenant->trialDaysLeft(), 'trial_days_left2' => \Illuminate\Support\Str::plural('day', $saasTenant->trialDaysLeft())]) }}
                                 @else
                                     {{ \App\Modules\Saas\Models\Tenant::STATUSES[$saasTenant->status] ?? $saasTenant->status }}
                                 @endif
@@ -152,16 +154,16 @@
                     @endif
                     <a href="{{ url('/') }}" target="_blank" rel="noopener"
                         class="btn btn-link text-body text-decoration-none d-none d-lg-inline-flex align-items-center gap-2">
-                        <i class="bi bi-box-arrow-up-right"></i> Visit website
+                        <i class="bi bi-box-arrow-up-right"></i> {{ __('Visit website') }}
                     </a>
                     <button class="btn btn-icon btn-link text-body" type="button" data-theme-toggle
-                        aria-label="Toggle dark mode">
+                        aria-label="{{ __('Toggle dark mode') }}">
                         <i class="bi bi-moon" data-theme-icon></i>
                     </button>
 
                     @isset($chatUnread)
                         <a href="{{ route('admin.chat.index') }}" class="btn btn-icon btn-link text-body position-relative"
-                            aria-label="Team chat" title="Team chat">
+                            aria-label="{{ __('Team chat') }}" title="{{ __('Team chat') }}">
                             <i class="bi bi-chat-dots fs-5"></i>
                             <span class="notif-dot {{ $chatUnread ? '' : 'd-none' }}"
                                 data-chat-unread="{{ $chatUnread }}">{{ $chatUnread > 99 ? '99+' : $chatUnread }}</span>
@@ -170,7 +172,7 @@
 
                     <div class="dropdown">
                         <button class="btn btn-icon btn-link text-body position-relative" type="button"
-                            data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                            data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Notifications') }}">
                             <i class="bi bi-bell fs-5"></i>
                             <span class="notif-dot {{ $notifications->isEmpty() ? 'd-none' : '' }}"
                                 data-notif-count="{{ $notifications->count() }}">{{ $notifications->count() }}</span>
@@ -178,12 +180,13 @@
                         <div class="dropdown-menu dropdown-menu-end p-0" style="width: 340px">
                             <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
                                 <div>
-                                    <div class="fw-semibold">Notifications</div><small class="text-secondary">Live via
-                                        Laravel Reverb</small>
+                                    <div class="fw-semibold">{{ __('Notifications') }}</div><small
+                                        class="text-secondary">{{ __('Live via Laravel Reverb') }}</small>
                                 </div>
                                 <form method="POST" action="{{ route('admin.notifications.read-all') }}">
                                     @csrf
-                                    <button class="btn btn-sm btn-outline-secondary">Mark all read</button>
+                                    <button
+                                        class="btn btn-sm btn-outline-secondary">{{ __('Mark all read') }}</button>
                                 </form>
                             </div>
                             <div style="max-height: 340px; overflow-y: auto" data-notif-list>
@@ -193,13 +196,14 @@
                                         <span class="timeline-dot bg-primary"></span>
                                         <span class="d-flex flex-column">
                                             <span
-                                                class="fw-semibold">{{ $notification->data['message'] ?? 'Notification' }}</span>
+                                                class="fw-semibold">{{ $notification->data['message'] ?? __('Notification') }}</span>
                                             <small
                                                 class="text-secondary">{{ $notification->created_at->diffForHumans() }}</small>
                                         </span>
                                     </a>
                                 @empty
-                                    <div class="p-4 text-center text-secondary" data-notif-empty>You're all caught up.
+                                    <div class="p-4 text-center text-secondary" data-notif-empty>
+                                        {{ __('You\'re all caught up.') }}
                                     </div>
                                 @endforelse
                             </div>
@@ -220,13 +224,13 @@
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="{{ route('admin.profile.edit') }}"><i
-                                        class="bi bi-person me-2"></i>My profile</a></li>
+                                        class="bi bi-person me-2"></i>{{ __('My profile') }}</a></li>
                             <li><a class="dropdown-item"
                                     href="{{ route('admin.profile.edit', ['tab' => 'security']) }}"><i
-                                        class="bi bi-shield-lock me-2"></i>Security</a></li>
+                                        class="bi bi-shield-lock me-2"></i>{{ __('Security') }}</a></li>
                             @can('settings.view')
                                 <li><a class="dropdown-item" href="{{ route('admin.settings.edit') }}"><i
-                                            class="bi bi-sliders me-2"></i>Settings</a></li>
+                                            class="bi bi-sliders me-2"></i>{{ __('Settings') }}</a></li>
                             @endcan
                             <li>
                                 <hr class="dropdown-divider">
@@ -235,7 +239,7 @@
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button class="dropdown-item text-danger"><i
-                                            class="bi bi-box-arrow-right me-2"></i>Sign out</button>
+                                            class="bi bi-box-arrow-right me-2"></i>{{ __('Sign out') }}</button>
                                 </form>
                             </li>
                         </ul>
@@ -248,9 +252,8 @@
             </main>
 
             <footer class="app-footer d-flex flex-wrap justify-content-between gap-2">
-                <span>© {{ date('Y') }} {{ setting('site_name', config('app.name')) }}. All rights
-                    reserved.</span>
-                <span>Laravel Starter v1.0</span>
+                <span>{{ __('© :date :site_name. All rights reserved.', ['date' => date('Y'), 'site_name' => setting('site_name', config('app.name'))]) }}</span>
+                <span>{{ __('Laravel Starter v1.0') }}</span>
             </footer>
         </div>
     </div>
@@ -265,7 +268,7 @@
                         <div class="toast-body d-flex gap-2 align-items-center"><i
                                 class="bi bi-{{ $icon }}"></i>{{ session($type) }}</div>
                         <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"
-                            aria-label="Close"></button>
+                            aria-label="{{ __('Close') }}"></button>
                     </div>
                 </div>
             @endif
@@ -275,7 +278,7 @@
                 <div class="toast-body d-flex gap-2 align-items-center"><i
                         class="bi bi-bell-fill text-primary"></i><span data-toast-text></span></div>
                 <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"
-                    aria-label="Close"></button>
+                    aria-label="{{ __('Close') }}"></button>
             </div>
         </div>
     </div>
@@ -294,8 +297,9 @@
                     <p class="text-secondary mb-0" data-confirm-body></p>
                 </div>
                 <div class="d-flex gap-2 justify-content-center pb-2">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-danger" data-confirm-ok>Confirm</button>
+                    <button type="button" class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                    <button type="button" class="btn btn-danger" data-confirm-ok>{{ __('Confirm') }}</button>
                 </div>
             </div>
         </div>
@@ -308,13 +312,13 @@
             <div class="modal-dialog modal-xl modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h2 class="modal-title h5">Choose from media library</h2>
+                        <h2 class="modal-title h5">{{ __('Choose from media library') }}</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
+                            aria-label="{{ __('Close') }}"></button>
                     </div>
                     <div class="modal-body">
-                        <input type="search" class="form-control mb-3" placeholder="Search images…"
-                            data-picker-search aria-label="Search images">
+                        <input type="search" class="form-control mb-3" placeholder="{{ __('Search images…') }}"
+                            data-picker-search aria-label="{{ __('Search images') }}">
                         <div class="row g-3" data-picker-grid></div>
                     </div>
                 </div>

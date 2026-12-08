@@ -1,4 +1,12 @@
 @props(['name', 'label' => null, 'value' => null, 'hint' => null])
+@php
+    // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+    foreach (['label', 'hint'] as $__prop) {
+        if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+            $$__prop = __($$__prop);
+        }
+    }
+@endphp
 {{-- Pick an image from the Media library. Stores the image URL. --}}
 @php
     $key = str_replace(['[', ']'], ['.', ''], $name);
@@ -18,8 +26,8 @@
     </div>
     <div class="d-flex gap-2">
         <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-media-open><i
-                class="bi bi-images me-1"></i> Choose from media</button>
-        <button type="button" class="btn btn-sm btn-link text-secondary" data-media-clear>Remove</button>
+                class="bi bi-images me-1"></i> {{ __('Choose from media') }}</button>
+        <button type="button" class="btn btn-sm btn-link text-secondary" data-media-clear>{{ __('Remove') }}</button>
     </div>
     @error($key)
         <div class="text-danger small">{{ $message }}</div>

@@ -2,12 +2,13 @@
     <table class="table align-middle">
         <thead>
             <tr>
-                <th>Tenant</th>
-                <th>Plan</th>
-                <th>Gateway</th>
-                <x-admin.datatable.th :table="$table" sort="status">Status</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="current_period_end">Renews / ends</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="created_at">Started</x-admin.datatable.th>
+                <th>{{ __('Tenant') }}</th>
+                <th>{{ __('Plan') }}</th>
+                <th>{{ __('Gateway') }}</th>
+                <x-admin.datatable.th :table="$table" sort="status">{{ __('Status') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table"
+                    sort="current_period_end">{{ __('Renews / ends') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="created_at">{{ __('Started') }}</x-admin.datatable.th>
             </tr>
         </thead>
         <tbody>

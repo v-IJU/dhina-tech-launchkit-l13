@@ -6,16 +6,16 @@
     <x-admin.page-header :title="$editing ? 'Page builder: ' . $page->title : 'Add page'" :breadcrumbs="['Website CMS', 'Pages' => route('admin.pages.index'), $editing ? 'Builder' : 'Add']">
         @if ($editing)
             <a href="{{ $page->url() }}" target="_blank" rel="noopener" class="btn btn-outline-secondary"><i
-                    class="bi bi-eye me-1"></i> View page</a>
+                    class="bi bi-eye me-1"></i> {{ __('View page') }}</a>
         @endif
         <a href="{{ route('admin.pages.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>
-            Back</a>
+            {{ __('Back') }}</a>
     </x-admin.page-header>
 
     <x-admin.translation-banner :record="$page" edit-route="admin.pages.edit" />
 
     @if ($errors->any())
-        <div class="alert alert-danger">Please check: {{ $errors->first() }}</div>
+        <div class="alert alert-danger">{{ __('Please check: :errors', ['errors' => $errors->first()]) }}</div>
     @endif
 
     <form method="POST" action="{{ $editing ? route('admin.pages.update', $page) : route('admin.pages.store') }}">
@@ -39,7 +39,7 @@
                 </div>
                 <div class="card text-center text-secondary p-5 {{ count($page->blocks ?? []) ? 'd-none' : '' }}"
                     style="border-style: dashed" data-blocks-empty>
-                    This page is empty. Add blocks from the panel on the right.
+                    {{ __('This page is empty. Add blocks from the panel on the right.') }}
                 </div>
             </div>
 
@@ -56,7 +56,7 @@
                         @endunless
                     </div>
                     <x-slot:footer>
-                        <button class="btn btn-primary">{{ $editing ? 'Save page' : 'Create page' }}</button>
+                        <button class="btn btn-primary">{{ $editing ? __('Save page') : __('Create page') }}</button>
                     </x-slot:footer>
                 </x-admin.card>
 
@@ -68,7 +68,7 @@
                                     class="btn btn-outline-secondary w-100 text-start d-flex align-items-center gap-2"
                                     data-add-block="{{ $type }}">
                                     <i class="bi {{ $def['icon'] }}"></i><span
-                                        class="small text-truncate">{{ $def['label'] }}</span>
+                                        class="small text-truncate">{{ __($def['label']) }}</span>
                                 </button>
                             </div>
                         @endforeach
@@ -78,7 +78,7 @@
                 <x-admin.card title="SEO">
                     <div class="d-flex flex-column gap-3">
                         <x-admin.form.input name="meta_title" id="p_meta_title" label="Meta title" :value="$page->meta_title"
-                            data-counter="60" placeholder="Defaults to the page title" />
+                            data-counter="60" :placeholder="__('Defaults to the page title')" />
                         <div class="form-text mt-n2" data-counter-for="p_meta_title"></div>
                         <x-admin.form.textarea name="meta_description" id="p_meta_description" label="Meta description"
                             :value="$page->meta_description" rows="2" data-counter="160" />

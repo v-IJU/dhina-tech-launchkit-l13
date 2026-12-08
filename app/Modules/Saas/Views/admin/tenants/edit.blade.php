@@ -8,7 +8,7 @@
         'Edit',
     ]">
         <a href="{{ route('admin.saas.tenants.show', $tenant) }}" class="btn btn-outline-secondary"><i
-                class="bi bi-arrow-left me-1"></i> Back</a>
+                class="bi bi-arrow-left me-1"></i> {{ __('Back') }}</a>
     </x-admin.page-header>
 
     <form method="POST" action="{{ route('admin.saas.tenants.update', $tenant) }}" novalidate>
@@ -40,7 +40,7 @@
                                         value="{{ $slug }}" @checked(in_array($slug, (array) ($tenant->extra_modules ?? []), true))
                                         @disabled($inPlan)>
                                     {{ $module->name }} @if ($inPlan)
-                                        <span class="badge badge-soft-success ms-auto">In plan</span>
+                                        <span class="badge badge-soft-success ms-auto">{{ __('In plan') }}</span>
                                     @endif
                                 </label>
                             </div>
@@ -66,7 +66,8 @@
                         <x-admin.form.input name="trial_ends_at" type="date" label="Trial ends" :value="$tenant->trial_ends_at?->format('Y-m-d')" />
                     </div>
                 </x-admin.card>
-                <div class="card card-body flex-grow-0 d-grid"><button class="btn btn-primary">Save</button></div>
+                <div class="card card-body flex-grow-0 d-grid"><button class="btn btn-primary">{{ __('Save') }}</button>
+                </div>
             </div>
         </div>
     </form>

@@ -97,7 +97,7 @@ class ServiceController extends Controller implements HasMiddleware
     {
         $service->delete();
 
-        return response()->json(['message' => 'Service moved to the trash.']);
+        return response()->json(['message' => __('Service moved to the trash.')]);
     }
 
     /**

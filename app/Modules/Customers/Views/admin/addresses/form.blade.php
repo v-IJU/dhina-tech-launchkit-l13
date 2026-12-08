@@ -9,7 +9,7 @@
         $editing ? 'Edit address' : 'Add address',
     ]">
         <a href="{{ route('admin.customers.show', $customer) }}" class="btn btn-outline-secondary"><i
-                class="bi bi-arrow-left me-1"></i> Back</a>
+                class="bi bi-arrow-left me-1"></i> {{ __('Back') }}</a>
     </x-admin.page-header>
 
     <form method="POST"
@@ -21,8 +21,7 @@
         @endif
         <x-admin.card :title="'Address for ' . $customer->name" style="max-width: 820px">
             <div class="row g-3">
-                <x-admin.form.input class="col-md-6" name="label" label="Label" :value="$address->label"
-                    placeholder="Home, Office…" />
+                <x-admin.form.input class="col-md-6" name="label" label="Label" :value="$address->label" :placeholder="__('Home, Office…')" />
                 <x-admin.form.input class="col-md-6" name="name" label="Full name" :value="$address->name" required />
                 <x-admin.form.input class="col-12" name="line1" label="Address line 1" :value="$address->line1" required />
                 <x-admin.form.input class="col-12" name="line2" label="Address line 2" :value="$address->line2" />
@@ -36,8 +35,9 @@
                 </div>
             </div>
             <x-slot:footer>
-                <a href="{{ route('admin.customers.show', $customer) }}" class="btn btn-link text-secondary">Cancel</a>
-                <button class="btn btn-primary">Save address</button>
+                <a href="{{ route('admin.customers.show', $customer) }}"
+                    class="btn btn-link text-secondary">{{ __('Cancel') }}</a>
+                <button class="btn btn-primary">{{ __('Save address') }}</button>
             </x-slot:footer>
         </x-admin.card>
     </form>

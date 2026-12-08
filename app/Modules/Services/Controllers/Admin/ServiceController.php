@@ -73,7 +73,7 @@ class ServiceController extends Controller implements HasMiddleware
         $data = $this->prepare($request, $request->validated());
         Service::create($data);
 
-        return redirect()->route('admin.services.index')->with('success', 'Service created.');
+        return redirect()->route('admin.services.index')->with('success', __('Service created.'));
     }
 
     public function edit(Service $service): View
@@ -86,28 +86,28 @@ class ServiceController extends Controller implements HasMiddleware
         $data = $this->prepare($request, $request->validated(), $service);
         $service->update($data);
 
-        return redirect()->route('admin.services.index')->with('success', 'Service updated.');
+        return redirect()->route('admin.services.index')->with('success', __('Service updated.'));
     }
 
     public function destroy(Service $service): RedirectResponse
     {
         $service->delete();
 
-        return back()->with('success', 'Service moved to the trash.');
+        return back()->with('success', __('Service moved to the trash.'));
     }
 
     public function restore(Service $service): RedirectResponse
     {
         $service->restore();
 
-        return back()->with('success', 'Service restored.');
+        return back()->with('success', __('Service restored.'));
     }
 
     public function forceDelete(Service $service): RedirectResponse
     {
         $service->forceDelete(); // the model removes its uploaded files
 
-        return back()->with('success', 'Service deleted forever.');
+        return back()->with('success', __('Service deleted forever.'));
     }
 
     /**

@@ -4,11 +4,11 @@
         <thead>
             <tr>
                 <x-admin.datatable.check-all :table="$table" />
-                <th>Job</th>
-                <th>Error</th>
-                <x-admin.datatable.th :table="$table" sort="queue">Queue</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="failed_at">Failed</x-admin.datatable.th>
-                <th class="text-end">Actions</th>
+                <th>{{ __('Job') }}</th>
+                <th>{{ __('Error') }}</th>
+                <x-admin.datatable.th :table="$table" sort="queue">{{ __('Queue') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="failed_at">{{ __('Failed') }}</x-admin.datatable.th>
+                <th class="text-end">{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -29,13 +29,14 @@
                         {{ $job->failed_at?->diffForHumans() }}</td>
                     <td class="actions">
                         <a href="{{ route('admin.failed-jobs.show', $job) }}"
-                            class="btn btn-sm btn-icon btn-outline-secondary" aria-label="View job"
-                            data-bs-toggle="tooltip" title="View"><i class="bi bi-eye"></i></a>
+                            class="btn btn-sm btn-icon btn-outline-secondary" aria-label="{{ __('View job') }}"
+                            data-bs-toggle="tooltip" title="{{ __('View') }}"><i class="bi bi-eye"></i></a>
                         @can('monitoring.manage')
                             <form method="POST" action="{{ route('admin.failed-jobs.retry', $job) }}" class="d-inline">
                                 @csrf
-                                <button class="btn btn-sm btn-icon btn-outline-primary" aria-label="Retry"
-                                    data-bs-toggle="tooltip" title="Retry"><i class="bi bi-arrow-repeat"></i></button>
+                                <button class="btn btn-sm btn-icon btn-outline-primary" aria-label="{{ __('Retry') }}"
+                                    data-bs-toggle="tooltip" title="{{ __('Retry') }}"><i
+                                        class="bi bi-arrow-repeat"></i></button>
                             </form>
                             <x-admin.delete-button :action="route('admin.failed-jobs.destroy', $job)" confirm="Delete this failed job?"
                                 body="It will not be retried." />

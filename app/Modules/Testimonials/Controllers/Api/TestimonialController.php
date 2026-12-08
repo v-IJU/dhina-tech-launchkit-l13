@@ -97,7 +97,7 @@ class TestimonialController extends Controller implements HasMiddleware
     {
         $testimonial->delete();
 
-        return response()->json(['message' => 'Testimonial moved to the trash.']);
+        return response()->json(['message' => __('Testimonial moved to the trash.')]);
     }
 
     /**

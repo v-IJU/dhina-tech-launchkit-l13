@@ -14,14 +14,15 @@
                 <form method="POST" action="{{ route('admin.tickets.bot.move', $node) }}" class="d-flex">
                     @csrf
                     <button name="direction" value="up" class="btn btn-sm btn-link text-secondary p-0 px-1"
-                        title="Up" @disabled($loop->first)><i class="bi bi-arrow-up"></i></button>
+                        title="{{ __('Up') }}" @disabled($loop->first)><i class="bi bi-arrow-up"></i></button>
                     <button name="direction" value="down" class="btn btn-sm btn-link text-secondary p-0 px-1"
-                        title="Down" @disabled($loop->last)><i class="bi bi-arrow-down"></i></button>
+                        title="{{ __('Down') }}" @disabled($loop->last)><i
+                            class="bi bi-arrow-down"></i></button>
                 </form>
                 <form method="POST" action="{{ route('admin.tickets.bot.destroy', $node) }}"
-                    data-confirm="Delete “{{ $node->label }}” and its sub-buttons?">
+                    data-confirm="{{ __('Delete “:label” and its sub-buttons?', ['label' => $node->label]) }}">
                     @csrf @method('DELETE')
-                    <button class="btn btn-sm btn-link text-danger p-0 px-1" title="Delete"><i
+                    <button class="btn btn-sm btn-link text-danger p-0 px-1" title="{{ __('Delete') }}"><i
                             class="bi bi-trash"></i></button>
                 </form>
             </div>

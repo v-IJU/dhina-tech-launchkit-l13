@@ -3,11 +3,11 @@
     <table class="table align-middle">
         <thead>
             <tr>
-                <x-admin.datatable.th :table="$table" sort="created_at">When</x-admin.datatable.th>
-                <th>Who</th>
-                <x-admin.datatable.th :table="$table" sort="event">Event</x-admin.datatable.th>
-                <th>What happened</th>
-                <x-admin.datatable.th :table="$table" sort="log_name">Area</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="created_at">{{ __('When') }}</x-admin.datatable.th>
+                <th>{{ __('Who') }}</th>
+                <x-admin.datatable.th :table="$table" sort="event">{{ __('Event') }}</x-admin.datatable.th>
+                <th>{{ __('What happened') }}</th>
+                <x-admin.datatable.th :table="$table" sort="log_name">{{ __('Area') }}</x-admin.datatable.th>
                 <th></th>
             </tr>
         </thead>
@@ -21,12 +21,12 @@
                             <div class="d-flex align-items-center gap-2"><x-admin.avatar :user="$activity->causer"
                                     size="sm" /> {{ $activity->causer->name }}</div>
                         @else
-                            <span class="text-secondary">System</span>
+                            <span class="text-secondary">{{ __('System') }}</span>
                         @endif
                     </td>
                     <td>
                         <span
-                            class="badge {{ ['created' => 'badge-soft-success', 'updated' => 'badge-soft-primary', 'deleted' => 'badge-soft-danger', 'login' => 'badge-soft-info'][$activity->event] ?? 'badge-soft-secondary' }}">{{ \Illuminate\Support\Str::headline($activity->event ?: 'event') }}</span>
+                            class="badge {{ ['created' => 'badge-soft-success', 'updated' => 'badge-soft-primary', 'deleted' => 'badge-soft-danger', 'login' => 'badge-soft-info'][$activity->event] ?? 'badge-soft-secondary' }}">{{ \Illuminate\Support\Str::headline($activity->event ?: __('event')) }}</span>
                     </td>
                     <td>
                         {{ $activity->description }}
@@ -37,7 +37,7 @@
                     </td>
                     <td><code class="text-secondary">{{ $activity->log_name }}</code></td>
                     <td class="actions"><a href="{{ route('admin.activity.show', $activity) }}"
-                            class="btn btn-sm btn-outline-secondary">Details</a></td>
+                            class="btn btn-sm btn-outline-secondary">{{ __('Details') }}</a></td>
                 </tr>
             @empty
                 <tr>

@@ -36,7 +36,7 @@ class TwoFactorController extends Controller
      */
     public function enable(Request $request): JsonResponse
     {
-        abort_unless(CustomerAccounts::twoFactorAllowed(), 403, 'Two-factor login is not available.');
+        abort_unless(CustomerAccounts::twoFactorAllowed(), 403, __('Two-factor login is not available.'));
         $customer = $this->checkPassword($request);
 
         app(EnableTwoFactorAuthentication::class)($customer, true);
@@ -62,10 +62,10 @@ class TwoFactorController extends Controller
         try {
             app(ConfirmTwoFactorAuthentication::class)($customer, (string) $request->input('code'));
         } catch (ValidationException) {
-            throw ValidationException::withMessages(['code' => 'That code is not valid.']);
+            throw ValidationException::withMessages(['code' => __('That code is not valid.')]);
         }
 
-        return response()->json(['message' => 'Two-factor login is on.', 'recovery_codes' => $customer->recoveryCodes()]);
+        return response()->json(['message' => __('Two-factor login is on.'), 'recovery_codes' => $customer->recoveryCodes()]);
     }
 
     /**
@@ -74,7 +74,7 @@ class TwoFactorController extends Controller
     public function recoveryCodes(Request $request): JsonResponse
     {
         $customer = $this->checkPassword($request);
-        abort_unless($customer->two_factor_confirmed_at !== null, 422, 'Two-factor login is not on.');
+        abort_unless($customer->two_factor_confirmed_at !== null, 422, __('Two-factor login is not on.'));
 
         app(GenerateNewRecoveryCodes::class)($customer);
 
@@ -88,7 +88,7 @@ class TwoFactorController extends Controller
     {
         app(DisableTwoFactorAuthentication::class)($this->checkPassword($request));
 
-        return response()->json(['message' => 'Two-factor login is off.']);
+        return response()->json(['message' => __('Two-factor login is off.')]);
     }
 
     private function checkPassword(Request $request): Customer

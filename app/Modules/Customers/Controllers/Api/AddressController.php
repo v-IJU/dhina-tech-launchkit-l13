@@ -78,7 +78,7 @@ class AddressController extends Controller
     {
         $this->own($request, $address)->delete();
 
-        return response()->json(['message' => 'Address removed.']);
+        return response()->json(['message' => __('Address removed.')]);
     }
 
     /**

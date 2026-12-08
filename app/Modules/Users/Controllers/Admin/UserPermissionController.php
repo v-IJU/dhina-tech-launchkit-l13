@@ -62,8 +62,8 @@ class UserPermissionController extends Controller implements HasMiddleware
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        abort_if($user->isSuperAdmin(), 422, 'Super admins pass every permission check already.');
-        abort_if($user->is($request->user()), 403, 'You cannot change your own permissions.');
+        abort_if($user->isSuperAdmin(), 422, __('Super admins pass every permission check already.'));
+        abort_if($user->is($request->user()), 403, __('You cannot change your own permissions.'));
         $this->guard($request, $user);
 
         $data = $request->validate(['permissions' => ['array'], 'permissions.*' => ['string', 'max:100']]);
@@ -96,7 +96,7 @@ class UserPermissionController extends Controller implements HasMiddleware
     private function guard(Request $request, User $user): void
     {
         abort_unless($request->user()->canManage($user) || $user->is($request->user()), 403,
-            'This account has permissions you don\'t have, so you can\'t change its permissions.');
+            __('This account has permissions you don\'t have, so you can\'t change its permissions.'));
     }
 
     /**

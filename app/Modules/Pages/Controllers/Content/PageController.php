@@ -43,7 +43,7 @@ class PageController extends Controller
 
             return $page?->localized()->toContent();
         });
-        abort_if($data === null, 404, 'No home page published yet.');
+        abort_if($data === null, 404, __('No home page published yet.'));
 
         return response()->json(['data' => $data]);
     }
@@ -62,7 +62,7 @@ class PageController extends Controller
     {
         $data = ContentCache::remember('page.'.$slug, fn () => Page::query()->originals()
             ->where('status', 'published')->where('slug', $slug)->first()?->localized()->toContent());
-        abort_if($data === null, 404, 'Page not found.');
+        abort_if($data === null, 404, __('Page not found.'));
 
         return response()->json(['data' => $data]);
     }

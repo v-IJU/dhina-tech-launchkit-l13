@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+    dir="{{ \App\Core\Localization\Locales::dir(app()->getLocale()) }}" data-bs-theme="light">
 
 <head>
     <meta charset="utf-8">
@@ -15,10 +16,10 @@
         <h1 class="h3 fw-bold mt-3">@yield('title')</h1>
         <p class="text-secondary">@yield('message')</p>
         <div class="d-flex gap-2 justify-content-center mt-4">
-            <a href="{{ url('/') }}" class="btn btn-outline-secondary">Go to website</a>
+            <a href="{{ url('/') }}" class="btn btn-outline-secondary">{{ __('Go to website') }}</a>
             @auth
                 @if (Route::has('admin.dashboard'))
-                    <a href="{{ route('admin.dashboard') }}" class="btn btn-primary">Back to dashboard</a>
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-primary">{{ __('Back to dashboard') }}</a>
                 @endif
             @endauth
         </div>

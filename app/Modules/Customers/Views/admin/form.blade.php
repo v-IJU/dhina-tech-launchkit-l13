@@ -5,13 +5,13 @@
 @section('content')
     <x-admin.page-header :title="$editing ? 'Edit customer' : 'Add customer'" :breadcrumbs="['Customers', 'All customers' => route('admin.customers.index'), $editing ? 'Edit' : 'Add']">
         <a href="{{ $editing ? route('admin.customers.show', $customer) : route('admin.customers.index') }}"
-            class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back</a>
+            class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> {{ __('Back') }}</a>
     </x-admin.page-header>
 
     @if ($errors->any())
         <div class="alert alert-danger d-flex gap-2 align-items-start" role="alert">
             <i class="bi bi-exclamation-triangle-fill mt-1"></i>
-            <span>Please fix {{ $errors->count() }} highlighted field(s) before saving.</span>
+            <span>{{ __('Please fix :errors highlighted field(s) before saving.', ['errors' => $errors->count()]) }}</span>
         </div>
     @endif
 
@@ -47,22 +47,21 @@
                     : 'Optional. Leave empty and tick “Send set-password email” so they choose their own.'">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label for="f_password" class="form-label">Password</label>
+                            <label for="f_password" class="form-label">{{ __('Password') }}</label>
                             <div class="input-group">
                                 <input type="password" name="password" id="f_password" autocomplete="new-password"
                                     @class(['form-control', 'is-invalid' => $errors->has('password')])>
                                 <button type="button" class="btn btn-outline-secondary" data-toggle-password="#f_password"
-                                    aria-label="Show or hide password"><i class="bi bi-eye"></i></button>
+                                    aria-label="{{ __('Show or hide password') }}"><i class="bi bi-eye"></i></button>
                                 @error('password')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
                             <button type="button" class="btn btn-link btn-sm px-0"
-                                data-generate-password="#f_password, #f_password_confirmation">Generate strong
-                                password</button>
+                                data-generate-password="#f_password, #f_password_confirmation">{{ __('Generate strong password') }}</button>
                         </div>
                         <div class="col-md-6">
-                            <label for="f_password_confirmation" class="form-label">Confirm password</label>
+                            <label for="f_password_confirmation" class="form-label">{{ __('Confirm password') }}</label>
                             <input type="password" name="password_confirmation" id="f_password_confirmation"
                                 autocomplete="new-password" class="form-control">
                         </div>
@@ -74,7 +73,7 @@
                 <x-admin.card title="Account">
                     <div class="d-flex flex-column gap-3">
                         <fieldset>
-                            <legend class="form-label">Status</legend>
+                            <legend class="form-label">{{ __('Status') }}</legend>
                             @foreach (['active' => ['Active', 'Can sign in on the website and app'], 'blocked' => ['Blocked', 'Cannot sign in. Signed out everywhere.']] as $value => [$label, $hint])
                                 <label class="d-flex gap-2 align-items-start border rounded-3 p-2 px-3 mb-2"
                                     style="cursor: pointer">
@@ -97,15 +96,15 @@
                                 hint="A link to choose their own password (sent from the queue)." :checked="true" />
                         @endunless
                         <x-admin.form.textarea name="notes" label="Staff notes" :value="$customer->notes" rows="4"
-                            placeholder="Only visible to staff" />
+                            :placeholder="__('Only visible to staff')" />
                     </div>
                 </x-admin.card>
 
                 <div class="card card-body flex-grow-0 d-grid gap-2">
                     <button
-                        class="btn btn-primary btn-lg fs-6">{{ $editing ? 'Update customer' : 'Create customer' }}</button>
+                        class="btn btn-primary btn-lg fs-6">{{ $editing ? __('Update customer') : __('Create customer') }}</button>
                     <a href="{{ $editing ? route('admin.customers.show', $customer) : route('admin.customers.index') }}"
-                        class="btn btn-link text-secondary">Cancel</a>
+                        class="btn btn-link text-secondary">{{ __('Cancel') }}</a>
                 </div>
             </div>
         </div>

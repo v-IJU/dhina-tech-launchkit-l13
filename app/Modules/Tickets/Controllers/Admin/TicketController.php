@@ -104,7 +104,7 @@ class TicketController extends Controller implements HasMiddleware
             'attachments.*' => ['file', 'max:'.((int) config('integrations.mail.max_attachment_mb', 20) * 1024)],
         ]);
         $html = EmailBody::clean($data['body']);
-        abort_if(trim(strip_tags($html, '<img>')) === '', 422, 'Write a reply first.');
+        abort_if(trim(strip_tags($html, '<img>')) === '', 422, __('Write a reply first.'));
         $cc = array_values(array_filter(array_map('trim', preg_split('/[,;\s]+/', (string) ($data['cc'] ?? '')) ?: []), fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL)));
 
         $takesIt = $ticket->assigned_to === null;
@@ -171,7 +171,7 @@ class TicketController extends Controller implements HasMiddleware
         $ticket->messages()->create(['type' => 'note', 'user_id' => $request->user()->id, 'body_html' => EmailBody::textToHtml($data['note']), 'body_text' => $data['note']]);
         $ticket->update(['last_activity_at' => now()]);
 
-        return redirect()->route('admin.tickets.show', [$ticket] + $request->only('tab', 'q'))->with('success', 'Note added.');
+        return redirect()->route('admin.tickets.show', [$ticket] + $request->only('tab', 'q'))->with('success', __('Note added.'));
     }
 
     /** Status, priority, assignee (sidebar). */
@@ -206,7 +206,7 @@ class TicketController extends Controller implements HasMiddleware
             $ticket->logEvent($me, "{$me->name} set the priority to ".(Ticket::PRIORITIES[$ticket->priority] ?? $ticket->priority));
         }
 
-        return back()->with('success', 'Ticket updated.');
+        return back()->with('success', __('Ticket updated.'));
     }
 
     public function create(): View
@@ -248,7 +248,7 @@ class TicketController extends Controller implements HasMiddleware
             return $ticket;
         });
 
-        return redirect()->route('admin.tickets.show', $ticket)->with('success', "Ticket {$ticket->reference()} created.");
+        return redirect()->route('admin.tickets.show', $ticket)->with('success', __('Ticket :reference created.', ['reference' => $ticket->reference()]));
     }
 
     /** Try a failed reply again (e.g. after reconnecting the mailbox). */
@@ -258,7 +258,7 @@ class TicketController extends Controller implements HasMiddleware
         $message->forceFill(['delivery_status' => 'queued', 'delivery_error' => null])->save();
         SendTicketMessage::dispatch($message->id);
 
-        return back()->with('success', 'Sending again.');
+        return back()->with('success', __('Sending again.'));
     }
 
     public function attachment(TicketAttachment $attachment): StreamedResponse
@@ -280,7 +280,7 @@ class TicketController extends Controller implements HasMiddleware
         $ticket->delete();
         $paths->each(fn ($p) => TicketFiles::delete($p));
 
-        return redirect()->route('admin.tickets.index')->with('success', "Ticket {$ticket->reference()} deleted.");
+        return redirect()->route('admin.tickets.index')->with('success', __('Ticket :reference deleted.', ['reference' => $ticket->reference()]));
     }
 
     /** @return array<string, mixed> */

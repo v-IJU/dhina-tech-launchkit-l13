@@ -22,6 +22,6 @@
             <div class="col-md-6 d-flex align-items-end"><x-admin.form.checkbox name="send_email"
                     label="Email this message to the customer" :checked="true" /></div>
         </div>
-        <div class="card-footer text-end"><button class="btn btn-primary">Create ticket</button></div>
+        <div class="card-footer text-end"><button class="btn btn-primary">{{ __('Create ticket') }}</button></div>
     </form>
 @endsection

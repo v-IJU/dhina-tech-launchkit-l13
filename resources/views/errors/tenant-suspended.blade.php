@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>Temporarily unavailable</title>
+    <title>{{ __('Temporarily unavailable') }}</title>
     <style>
         body {
             font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -46,10 +46,11 @@
 
 <body>
     <div class="box">
-        <h1>Temporarily unavailable</h1>
-        <p>{{ $tenant->name ?? 'This site' }} is paused right now. If you run this site, sign in and renew your plan to
-            reactivate it straight away.</p>
-        <a href="/{{ trim((string) config('starter.admin_path', 'admin'), '/') }}/billing">Sign in and renew</a>
+        <h1>{{ __('Temporarily unavailable') }}</h1>
+        <p>{{ __(':name is paused right now. If you run this site, sign in and renew your plan to reactivate it straight away.', ['name' => $tenant->name ?? __('This site')]) }}
+        </p>
+        <a
+            href="/{{ trim((string) config('starter.admin_path', 'admin'), '/') }}/billing">{{ __('Sign in and renew') }}</a>
     </div>
 </body>
 

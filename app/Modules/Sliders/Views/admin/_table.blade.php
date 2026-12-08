@@ -4,13 +4,13 @@
         <thead>
             <tr>
                 <x-admin.datatable.check-all :table="$table" />
-                <x-admin.datatable.th :table="$table" sort="title">Title</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="subtitle">Subtitle</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="button_text">Button text</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="button_url">Button url</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="is_active">Status</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="created_at">Created</x-admin.datatable.th>
-                <th class="text-end">Actions</th>
+                <x-admin.datatable.th :table="$table" sort="title">{{ __('Title') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="subtitle">{{ __('Subtitle') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="button_text">{{ __('Button text') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="button_url">{{ __('Button url') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="is_active">{{ __('Status') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="created_at">{{ __('Created') }}</x-admin.datatable.th>
+                <th class="text-end">{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -25,7 +25,8 @@
                         @can('sliders.edit')
                             <form method="POST" action="{{ route('admin.sliders.toggle', $slider) }}">@csrf
                                 @method('PATCH')<button class="btn p-0 border-0"
-                                    title="Click to change"><x-admin.status-badge :status="(bool) $slider->is_active" /></button></form>
+                                    title="{{ __('Click to change') }}"><x-admin.status-badge :status="(bool) $slider->is_active" /></button>
+                            </form>
                         @else<x-admin.status-badge :status="(bool) $slider->is_active" />
                         @endcan
                     </td>

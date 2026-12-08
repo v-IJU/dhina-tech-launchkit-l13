@@ -62,13 +62,13 @@ class MenuController extends Controller implements HasMiddleware
             'url' => ['required', 'string', 'max:255', 'regex:/^(\/|https?:\/\/|#|mailto:|tel:)/'],
             'parent_id' => ['nullable', 'integer', Rule::exists('menu_items', 'id')->where('location', $request->input('location'))],
             'new_tab' => ['boolean'],
-        ], ['url.regex' => 'Start the link with /, http:// or https://']);
+        ], ['url.regex' => __('Start the link with /, http:// or https://')]);
 
         $data['sort_order'] = (int) MenuItem::query()->where('location', $data['location'])->max('sort_order') + 1;
         MenuItem::query()->create($data);
         $this->menus->flush();
 
-        return back()->with('success', 'Menu item added.');
+        return back()->with('success', __('Menu item added.'));
     }
 
     public function update(Request $request, MenuItem $item): RedirectResponse
@@ -84,14 +84,14 @@ class MenuController extends Controller implements HasMiddleware
             $rules['translations.*'] = ['nullable', 'string', 'max:60'];
         }
 
-        $data = $request->validate($rules, ['icon.regex' => 'Use a Bootstrap icon class such as bi-people.']);
+        $data = $request->validate($rules, ['icon.regex' => __('Use a Bootstrap icon class such as bi-people.')]);
         if (array_key_exists('translations', $data)) {
             $data['translations'] = array_filter(array_intersect_key((array) $data['translations'], array_flip(Locales::translatable())));
         }
         $item->update($data);
         $this->menus->flush();
 
-        return back()->with('success', 'Menu item saved.');
+        return back()->with('success', __('Menu item saved.'));
     }
 
     /**
@@ -120,12 +120,12 @@ class MenuController extends Controller implements HasMiddleware
     public function destroy(MenuItem $item): RedirectResponse
     {
         if ($item->location === 'admin' && $item->key) {
-            return back()->with('error', 'Sidebar items from modules can be hidden but not deleted.');
+            return back()->with('error', __('Sidebar items from modules can be hidden but not deleted.'));
         }
 
         $item->delete();
         $this->menus->flush();
 
-        return back()->with('success', 'Menu item removed.');
+        return back()->with('success', __('Menu item removed.'));
     }
 }

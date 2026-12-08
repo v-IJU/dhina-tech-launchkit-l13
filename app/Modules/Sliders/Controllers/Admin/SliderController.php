@@ -73,7 +73,7 @@ class SliderController extends Controller implements HasMiddleware
         $data = $this->prepare($request, $request->validated());
         Slider::create($data);
 
-        return redirect()->route('admin.sliders.index')->with('success', 'Slider created.');
+        return redirect()->route('admin.sliders.index')->with('success', __('Slider created.'));
     }
 
     public function edit(Slider $slider): View
@@ -86,28 +86,28 @@ class SliderController extends Controller implements HasMiddleware
         $data = $this->prepare($request, $request->validated(), $slider);
         $slider->update($data);
 
-        return redirect()->route('admin.sliders.index')->with('success', 'Slider updated.');
+        return redirect()->route('admin.sliders.index')->with('success', __('Slider updated.'));
     }
 
     public function destroy(Slider $slider): RedirectResponse
     {
         $slider->delete();
 
-        return back()->with('success', 'Slider moved to the trash.');
+        return back()->with('success', __('Slider moved to the trash.'));
     }
 
     public function restore(Slider $slider): RedirectResponse
     {
         $slider->restore();
 
-        return back()->with('success', 'Slider restored.');
+        return back()->with('success', __('Slider restored.'));
     }
 
     public function forceDelete(Slider $slider): RedirectResponse
     {
         $slider->forceDelete(); // the model removes its uploaded files
 
-        return back()->with('success', 'Slider deleted forever.');
+        return back()->with('success', __('Slider deleted forever.'));
     }
 
     /**

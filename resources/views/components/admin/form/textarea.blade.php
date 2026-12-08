@@ -1,5 +1,13 @@
 @props(['name', 'label' => null, 'value' => null, 'required' => false, 'hint' => null, 'rows' => 4, 'id' => null])
 @php
+    // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+    foreach (['label', 'hint'] as $__prop) {
+        if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+            $$__prop = __($$__prop);
+        }
+    }
+@endphp
+@php
     $id = $id ?? 'f_' . str_replace(['[', ']', '.'], '_', $name);
     $key = str_replace(['[', ']'], ['.', ''], $name);
 @endphp

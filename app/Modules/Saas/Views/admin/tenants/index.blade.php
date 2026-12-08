@@ -3,8 +3,8 @@
 @section('content')
     <x-admin.page-header title="Tenants" :breadcrumbs="['SaaS', 'Tenants']">
         @can('saas.create')
-            <a href="{{ route('admin.saas.tenants.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Onboard
-                tenant</a>
+            <a href="{{ route('admin.saas.tenants.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>
+                {{ __('Onboard tenant') }}</a>
         @endcan
     </x-admin.page-header>
 

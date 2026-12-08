@@ -64,7 +64,7 @@ class UserRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['username.regex' => 'The username may only contain letters, numbers, dots, dashes and underscores.'];
+        return ['username.regex' => __('The username may only contain letters, numbers, dots, dashes and underscores.')];
     }
 
     public function after(): array

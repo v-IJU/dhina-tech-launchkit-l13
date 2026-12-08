@@ -33,10 +33,10 @@ class WelcomeUser extends Notification implements ShouldQueue
         $url = route('password.reset', ['token' => $this->token, 'email' => $notifiable->getEmailForPasswordReset()]);
 
         return (new MailMessage)
-            ->subject("Your {$site} admin account")
-            ->greeting("Hello {$notifiable->name},")
-            ->line("An account has been created for you on the {$site} admin panel.")
-            ->action('Choose your password', $url)
-            ->line('This link expires in '.config('auth.passwords.users.expire', 60).' minutes. After that, use "Forgot password?" on the sign-in page.');
+            ->subject(__('Your :site admin account', ['site' => $site]))
+            ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
+            ->line(__('An account has been created for you on the :site admin panel.', ['site' => $site]))
+            ->action(__('Choose your password'), $url)
+            ->line(__('This link expires in :minutes minutes. After that, use "Forgot password?" on the sign-in page.', ['minutes' => config('auth.passwords.users.expire', 60)]));
     }
 }

@@ -59,13 +59,13 @@ class SubscriptionController extends Controller implements HasMiddleware
         $plan = Plan::query()->findOrFail($data['plan_id']);
         $invoice = $service->recordManualPayment($tenant, $plan, $data['interval'], Money::toMinor($data['amount']), $data['reference'] ?? null);
 
-        return back()->with('success', "Payment recorded: invoice {$invoice->number} ({$invoice->money()}). {$tenant->name} is active on {$plan->name}.");
+        return back()->with('success', __('Payment recorded: invoice :number (:money). :name is active on :name2.', ['number' => $invoice->number, 'money' => $invoice->money(), 'name' => $tenant->name, 'name2' => $plan->name]));
     }
 
     public function cancel(Request $request, Subscription $subscription, SubscriptionService $service): RedirectResponse
     {
         $service->cancel($subscription, $request->boolean('at_period_end', true));
 
-        return back()->with('success', 'Subscription cancelled.');
+        return back()->with('success', __('Subscription cancelled.'));
     }
 }

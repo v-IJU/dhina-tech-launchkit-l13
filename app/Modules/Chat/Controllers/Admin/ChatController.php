@@ -84,9 +84,9 @@ class ChatController extends Controller
 
         if ($conversation === null) {
             // Only people with chat.start may open a NEW conversation; anyone may reopen an existing one.
-            abort_unless($me->can('chat.start'), 403, 'You can reply to chats but not start new ones.');
+            abort_unless($me->can('chat.start'), 403, __('You can reply to chats but not start new ones.'));
             if (! $other->can('chat.view')) {
-                throw ValidationException::withMessages(['user_id' => "{$other->name} doesn't have access to team chat."]);
+                throw ValidationException::withMessages(['user_id' => __(':name doesn\'t have access to team chat.', ['name' => $other->name])]);
             }
 
             $conversation = DB::transaction(function () use ($me, $other) {
@@ -143,7 +143,7 @@ class ChatController extends Controller
             $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
             $type = ChatSettings::typeFor($extension, $request->boolean('voice'));
             if ($type === null) {
-                throw ValidationException::withMessages(['attachment' => 'This kind of file can\'t be sent in chat.']);
+                throw ValidationException::withMessages(['attachment' => __('This kind of file can\'t be sent in chat.')]);
             }
             $data = array_merge($data, [
                 'type' => $type,
@@ -154,7 +154,7 @@ class ChatController extends Controller
                 'duration' => $type === 'audio' ? $request->integer('duration') : null,
             ]);
         } elseif ($data['body'] === null) {
-            throw ValidationException::withMessages(['body' => 'Type a message.']);
+            throw ValidationException::withMessages(['body' => __('Type a message.')]);
         }
 
         $message = Message::query()->create($data);

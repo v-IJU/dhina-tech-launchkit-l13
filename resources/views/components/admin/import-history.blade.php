@@ -7,16 +7,16 @@
 
 <x-admin.card title="Recent imports" :flush="true" {{ $attributes }}>
     @if ($runs->isEmpty())
-        <div class="p-4 text-center text-secondary small">No imports yet.</div>
+        <div class="p-4 text-center text-secondary small">{{ __('No imports yet.') }}</div>
     @else
         <div class="table-responsive">
             <table class="table table-sm align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>File</th>
-                        <th>By</th>
-                        <th style="min-width: 220px">Progress</th>
-                        <th>Result</th>
+                        <th>{{ __('File') }}</th>
+                        <th>{{ __('By') }}</th>
+                        <th style="min-width: 220px">{{ __('Progress') }}</th>
+                        <th>{{ __('Result') }}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -38,12 +38,12 @@
                                 <a href="{{ route('admin.imports.show', $run) }}"
                                     class="fw-semibold text-decoration-none">{{ \Illuminate\Support\Str::limit($run->file_name, 40) }}</a>
                                 <div class="small text-secondary">
-                                    {{ $run->created_at->diffForHumans() }} · {{ number_format($run->total_rows) }} rows
+                                    {{ __(':created_at · :total_rows rows', ['created_at' => $run->created_at->diffForHumans(), 'total_rows' => number_format($run->total_rows)]) }}
                                     @if ($run->dry_run)
-                                        <span class="badge badge-soft-warning ms-1">Check only</span>
+                                        <span class="badge badge-soft-warning ms-1">{{ __('Check only') }}</span>
                                     @endif
                                     @if ($run->queued)
-                                        <span class="badge badge-soft-info ms-1">Background</span>
+                                        <span class="badge badge-soft-info ms-1">{{ __('Background') }}</span>
                                     @endif
                                 </div>
                             </td>
@@ -69,8 +69,8 @@
                                 @if ($run->failed_rows)
                                     <a href="{{ route('admin.imports.errors', $run) }}"
                                         class="btn btn-sm btn-outline-danger"
-                                        title="Download the skipped rows with the reason, fix them, import again"><i
-                                            class="bi bi-download"></i> Skipped rows</a>
+                                        title="{{ __('Download the skipped rows with the reason, fix them, import again') }}"><i
+                                            class="bi bi-download"></i> {{ __('Skipped rows') }}</a>
                                 @endif
                             </td>
                         </tr>

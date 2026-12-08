@@ -108,7 +108,7 @@ class CustomerController extends Controller implements HasMiddleware
         }
         $customer->save();
 
-        return redirect()->route('admin.customers.show', $customer)->with('success', "Customer {$customer->name} updated.");
+        return redirect()->route('admin.customers.show', $customer)->with('success', __('Customer :name updated.', ['name' => $customer->name]));
     }
 
     public function destroy(Customer $customer): RedirectResponse
@@ -116,21 +116,21 @@ class CustomerController extends Controller implements HasMiddleware
         $customer->tokens()->delete();
         $customer->delete();
 
-        return redirect()->route('admin.customers.index')->with('success', "Customer {$customer->name} moved to the trash.");
+        return redirect()->route('admin.customers.index')->with('success', __('Customer :name moved to the trash.', ['name' => $customer->name]));
     }
 
     public function restore(Customer $customer): RedirectResponse
     {
         $customer->restore();
 
-        return back()->with('success', "Customer {$customer->name} restored.");
+        return back()->with('success', __('Customer :name restored.', ['name' => $customer->name]));
     }
 
     public function forceDelete(Customer $customer): RedirectResponse
     {
         $customer->forceDelete();
 
-        return back()->with('success', "Customer {$customer->name} deleted forever.");
+        return back()->with('success', __('Customer :name deleted forever.', ['name' => $customer->name]));
     }
 
     public function bulk(Request $request): RedirectResponse

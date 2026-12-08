@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>Site not found</title>
+    <title>{{ __('Site not found') }}</title>
     <style>
         body {
             font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -46,9 +46,11 @@
 
 <body>
     <div class="box">
-        <h1>This site doesn't exist</h1>
-        <p>Nothing is set up at <strong>{{ $host }}</strong> yet. Check the address, or create it now.</p>
-        <a href="https://{{ $central }}/signup">Create your site</a>
+        <h1>{{ __('This site doesn\'t exist') }}</h1>
+        <p>{!! __('Nothing is set up at <strong>:host</strong> yet. Check the address, or create it now.', [
+            'host' => e($host),
+        ]) !!}</p>
+        <a href="https://{{ $central }}/signup">{{ __('Create your site') }}</a>
     </div>
 </body>
 

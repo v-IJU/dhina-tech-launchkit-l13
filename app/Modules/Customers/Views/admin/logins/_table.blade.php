@@ -4,11 +4,11 @@
     <table class="table align-middle">
         <thead>
             <tr>
-                <x-admin.datatable.th :table="$table" sort="created_at">When</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="event">Event</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="email">Customer</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="ip_address">IP address</x-admin.datatable.th>
-                <th>Device</th>
+                <x-admin.datatable.th :table="$table" sort="created_at">{{ __('When') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="event">{{ __('Event') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="email">{{ __('Customer') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="ip_address">{{ __('IP address') }}</x-admin.datatable.th>
+                <th>{{ __('Device') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -31,8 +31,8 @@
                                 </div>
                             </div>
                         @else
-                            <span class="text-secondary">{{ $login->email ?: 'Unknown' }}</span> <small
-                                class="text-secondary">(no such customer)</small>
+                            <span class="text-secondary">{{ $login->email ?: __('Unknown') }}</span> <small
+                                class="text-secondary">{{ __('(no such customer)') }}</small>
                         @endif
                     </td>
                     <td class="code text-secondary">{{ $login->ip_address }}</td>
@@ -40,7 +40,7 @@
                         <i
                             class="bi {{ in_array($login->platform, ['iPhone', 'Android', 'iPad'], true) ? 'bi-phone' : 'bi-laptop' }} text-secondary me-1"></i>{{ $login->device() }}
                         @if ($login->is_new_device)
-                            <span class="badge badge-soft-warning ms-1">New device</span>
+                            <span class="badge badge-soft-warning ms-1">{{ __('New device') }}</span>
                         @endif
                     </td>
                 </tr>

@@ -5,11 +5,11 @@
 @section('content')
     <x-admin.page-header :title="$editing ? 'Edit user' : 'Add new user'" :breadcrumbs="['Access control', 'Users' => route('admin.users.index'), $editing ? 'Edit' : 'Add']">
         <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>
-            Back</a>
+            {{ __('Back') }}</a>
         @if ($editing && !$user->isSuperAdmin() && !$user->is(auth()->user()))
             @can('users.permissions')
                 <a href="{{ route('admin.users.permissions', $user) }}" class="btn btn-outline-secondary"><i
-                        class="bi bi-key me-1"></i> Extra permissions @if ($user->permissions()->exists())
+                        class="bi bi-key me-1"></i> {{ __('Extra permissions') }} @if ($user->permissions()->exists())
                         <span class="badge text-bg-primary ms-1">{{ $user->permissions()->count() }}</span>
                     @endif
                 </a>
@@ -20,7 +20,7 @@
     @if ($errors->any())
         <div class="alert alert-danger d-flex gap-2 align-items-start" role="alert">
             <i class="bi bi-exclamation-triangle-fill mt-1"></i>
-            <span>Please fix {{ $errors->count() }} highlighted field(s) before saving.</span>
+            <span>{{ __('Please fix :errors highlighted field(s) before saving.', ['errors' => $errors->count()]) }}</span>
         </div>
     @endif
 
@@ -48,7 +48,7 @@
                         <x-admin.form.select class="col-md-6" name="gender" label="Gender" :options="['female' => 'Female', 'male' => 'Male', 'other' => 'Other']"
                             :value="$user->gender" placeholder="Prefer not to say" />
                         <x-admin.form.input class="col-md-6" name="job_title" label="Job title" :value="$user->job_title"
-                            placeholder="Content manager" />
+                            :placeholder="__('Content manager')" />
                         <x-admin.form.select class="col-md-6" name="department" label="Department" :options="array_combine(
                             $d = ['Management', 'Marketing', 'Sales', 'Support', 'Development', 'Operations'],
                             $d,
@@ -60,17 +60,17 @@
                 <x-admin.card title="Login & security" subtitle="Credentials used to sign in to the admin panel.">
                     <div class="row g-3">
                         <x-admin.form.input class="col-md-6" name="username" label="Username" :value="$user->username" required
-                            placeholder="priya.nair" hint="Letters, numbers, dots, dashes and underscores." />
+                            :placeholder="__('priya.nair')" hint="Letters, numbers, dots, dashes and underscores." />
                         <div class="col-md-6"></div>
                         <div class="col-md-6">
-                            <label for="f_password" @class(['form-label', 'required' => !$editing])>Password</label>
+                            <label for="f_password" @class(['form-label', 'required' => !$editing])>{{ __('Password') }}</label>
                             <div class="input-group">
                                 <input type="password" name="password" id="f_password" autocomplete="new-password"
                                     data-strength="#pwMeter"
                                     placeholder="{{ $editing ? 'Leave empty to keep the current password' : '' }}"
                                     @class(['form-control', 'is-invalid' => $errors->has('password')])>
                                 <button type="button" class="btn btn-outline-secondary" data-toggle-password="#f_password"
-                                    aria-label="Show or hide password"><i class="bi bi-eye"></i></button>
+                                    aria-label="{{ __('Show or hide password') }}"><i class="bi bi-eye"></i></button>
                                 @error('password')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -82,15 +82,16 @@
                                 <small class="fw-semibold" style="width: 52px" data-strength-label></small>
                             </div>
                             <button type="button" class="btn btn-link btn-sm px-0"
-                                data-generate-password="#f_password, #f_password_confirmation">Generate strong
-                                password</button>
+                                data-generate-password="#f_password, #f_password_confirmation">{{ __('Generate strong password') }}</button>
                         </div>
                         <div class="col-md-6">
-                            <label for="f_password_confirmation" @class(['form-label', 'required' => !$editing])>Confirm password</label>
+                            <label for="f_password_confirmation"
+                                @class(['form-label', 'required' => !$editing])>{{ __('Confirm password') }}</label>
                             <input type="password" name="password_confirmation" id="f_password_confirmation"
                                 autocomplete="new-password" class="form-control">
-                            <div class="form-text">At least {{ setting('password_min_length', 8) }} characters with upper
-                                and lower case, a number and a symbol.</div>
+                            <div class="form-text">
+                                {{ __('At least :password_min_length characters with upper and lower case, a number and a symbol.', ['password_min_length' => setting('password_min_length', 8)]) }}
+                            </div>
                         </div>
                     </div>
                 </x-admin.card>
@@ -118,8 +119,7 @@
                             :value="$user->country" placeholder="Select country" />
                         <x-admin.form.input class="col-md-6" name="postal_code" label="Postal code" :value="$user->postal_code" />
                         <x-admin.form.textarea class="col-12" name="bio" label="Short bio" :value="$user->bio"
-                            rows="3" maxlength="300" placeholder="Shown on author pages for blog posts"
-                            hint="Up to 300 characters." />
+                            rows="3" maxlength="300" :placeholder="__('Shown on author pages for blog posts')" hint="Up to 300 characters." />
                     </div>
                 </x-admin.card>
             </div>
@@ -132,18 +132,18 @@
                                 <img src="{{ $user->avatar_url }}" alt="">
                             @else
                                 <span class="avatar avatar-lg"
-                                    style="background: {{ avatar_color($user->name ?: 'New user') }}">{{ initials($user->name ?: 'New User') }}</span>
+                                    style="background: {{ avatar_color($user->name ?: 'New user') }}">{{ initials($user->name ?: __('New User')) }}</span>
                             @endif
                         </div>
                         <input type="file" name="avatar" accept="image/*" class="form-control form-control-sm"
-                            data-image-preview="#avatarPreview" aria-label="Upload photo">
+                            data-image-preview="#avatarPreview" aria-label="{{ __('Upload photo') }}">
                         @error('avatar')
                             <div class="text-danger small">{{ $message }}</div>
                         @enderror
                         @if ($user->avatar)
                             <x-admin.form.checkbox name="remove_avatar" label="Remove current photo" />
                         @endif
-                        <small class="text-secondary">JPG or PNG, max 2 MB.</small>
+                        <small class="text-secondary">{{ __('JPG or PNG, max 2 MB.') }}</small>
                     </div>
                 </x-admin.card>
 
@@ -152,7 +152,7 @@
                         <x-admin.form.select name="role" label="Role" :options="$roles" :value="$user->roles->first()?->name ?? 'editor'" required
                             hint="Permissions come from the role. Edit them under Roles." />
                         <fieldset>
-                            <legend class="form-label">Account status</legend>
+                            <legend class="form-label">{{ __('Account status') }}</legend>
                             @foreach (['active' => ['Active', 'Can sign in and use the panel'], 'inactive' => ['Inactive', 'Account exists but cannot sign in'], 'suspended' => ['Suspended', 'Blocked, e.g. after misuse']] as $value => [$label, $hint])
                                 <label class="d-flex gap-2 align-items-start border rounded-3 p-2 px-3 mb-2"
                                     style="cursor: pointer">
@@ -182,21 +182,22 @@
                         <x-admin.form.checkbox name="force_password_reset" label="Force password change"
                             hint="Asked to set a new password at next sign-in." :checked="$user->force_password_reset" />
                         <x-admin.form.textarea name="notes" label="Internal notes" :value="$user->notes" rows="3"
-                            placeholder="Only visible to admins" />
+                            :placeholder="__('Only visible to admins')" />
                     </div>
                 </x-admin.card>
 
                 <div class="card card-body flex-grow-0 d-grid gap-2">
-                    <button class="btn btn-primary btn-lg fs-6">{{ $editing ? 'Update user' : 'Create user' }}</button>
+                    <button
+                        class="btn btn-primary btn-lg fs-6">{{ $editing ? __('Update user') : __('Create user') }}</button>
                     @unless ($editing)
-                        <button name="after" value="another" class="btn btn-outline-secondary">Save &amp; add
-                            another</button>
+                        <button name="after" value="another"
+                            class="btn btn-outline-secondary">{{ __('Save & add another') }}</button>
                     @endunless
-                    <a href="{{ route('admin.users.index') }}" class="btn btn-link text-secondary">Cancel</a>
+                    <a href="{{ route('admin.users.index') }}"
+                        class="btn btn-link text-secondary">{{ __('Cancel') }}</a>
                     @if ($editing)
-                        <small class="text-secondary text-center">Last login:
-                            {{ $user->last_login_at?->format('d M Y, H:i') ?? 'never' }}
-                            {{ $user->last_login_ip ? 'from ' . $user->last_login_ip : '' }}</small>
+                        <small
+                            class="text-secondary text-center">{{ __('Last login: :last_login_at :last_login_ip', ['last_login_at' => $user->last_login_at?->format('d M Y, H:i') ?? __('never'), 'last_login_ip' => $user->last_login_ip ? __('from ') . $user->last_login_ip : '']) }}</small>
                     @endif
                 </div>
             </div>

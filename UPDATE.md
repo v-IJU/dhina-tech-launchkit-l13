@@ -151,6 +151,14 @@ docker compose exec app php artisan test
         Pint in Docker for `.php`, Prettier for Blade/JS/CSS). Once per LaunchKit copy:
         `docker compose run --rm node npm install -D prettier@3.10.2 @shufo/prettier-plugin-blade@1.16.3`.
         Tests that check visible text use `assertSeeText` (ignores line breaks), not `assertSee`.
+      - **Admin panel languages (v1.5.0):** each staff user picks their language in My profile → Language; emails
+        and notifications follow it. Every admin text goes through `__()` (views, components, sidebar, permission
+        and setting labels, flash and error messages, staff emails), so a language is just `lang/xx.json`:
+        `php artisan lang:missing de --write` creates it, Settings → Languages → "Admin panel also in" switches it on.
+        English stays the default; nothing looks different until you switch a language on. New: `users.locale`
+        (migration, skipped if the column exists), `SetUserLocale` middleware, `AdminLocales`, `lang:missing`
+        command, `tests/Feature/AdminTranslatableTextTest.php` (fails on untranslated admin text).
+        README_DEVELOPER §26b. After updating: `php artisan migrate`, `php artisan optimize:clear`.
 14. **Headless (only if the website is a separate Next.js / React app):** add the `FRONTEND_*`, `CORS_ALLOWED_ORIGINS`, `CONTENT_API_CACHE` lines from `.env.example`, then follow `HEADLESS.md`. Test: `curl http://localhost:8080/api/v1/content/site`. Without `FRONTEND_URL` nothing changes.
 15. Going live? Follow `DEPLOY.md` (first install, HTTPS, backups to S3, launch checklist).
 16. Optional demo customers: `docker compose exec app php artisan db:seed --class="App\Modules\Customers\Database\Seeders\CustomerSeeder"`, then sign in at `/account/login` with `demo@customer.test` / `Secret#123`.

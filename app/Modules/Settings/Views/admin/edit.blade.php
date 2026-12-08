@@ -10,7 +10,7 @@
                     @foreach ($tabs as $key => $t)
                         <a href="{{ route('admin.settings.edit', ['tab' => $key]) }}"
                             class="list-group-item {{ $tab === $key ? 'active' : '' }}"><i class="bi {{ $t['icon'] }}"></i>
-                            {{ $t['label'] }}</a>
+                            {{ __($t['label']) }}</a>
                     @endforeach
                 </div>
             </div>
@@ -25,7 +25,7 @@
                             @php
                                 $value = $values[$key] ?? null;
                                 $col = !empty($field['span']) ? 'col-12' : 'col-md-6';
-                                $hint = $field['hint'] ?? null;
+                                $hint = isset($field['hint']) ? __($field['hint']) : null;
                             @endphp
                             @switch($field['type'])
                                 @case('textarea')
@@ -41,7 +41,7 @@
                                 @case('checkboxes')
                                     @php $checked = array_filter(explode(',', (string) (is_array(old($key)) ? implode(',', old($key)) : $value))); @endphp
                                     <div class="{{ $col }}">
-                                        <span class="form-label d-block">{{ $field['label'] }}</span>
+                                        <span class="form-label d-block">{{ __($field['label']) }}</span>
                                         <div class="d-flex flex-wrap gap-2">
                                             @foreach ($field['options'] as $optValue => $optLabel)
                                                 <input type="checkbox" class="btn-check" name="{{ $key }}[]"
@@ -66,7 +66,7 @@
 
                                 @case('color')
                                     <div class="{{ $col }}">
-                                        <span class="form-label d-block">{{ $field['label'] }}</span>
+                                        <span class="form-label d-block">{{ __($field['label']) }}</span>
                                         <div class="d-flex gap-2">
                                             @foreach ($colors as $color)
                                                 <input type="radio" class="btn-check" name="{{ $key }}"
@@ -100,11 +100,11 @@
                         @if ($tab === 'mail')
                             @can('settings.edit')
                                 <button type="submit" form="testMailForm" class="btn btn-outline-secondary me-auto"><i
-                                        class="bi bi-send me-1"></i> Send test email</button>
+                                        class="bi bi-send me-1"></i> {{ __('Send test email') }}</button>
                             @endcan
                         @endif
                         @can('settings.edit')
-                            <button class="btn btn-primary">Save changes</button>
+                            <button class="btn btn-primary">{{ __('Save changes') }}</button>
                         @endcan
                     </x-slot:footer>
                 </x-admin.card>

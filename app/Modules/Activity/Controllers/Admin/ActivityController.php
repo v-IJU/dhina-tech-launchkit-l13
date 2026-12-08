@@ -64,6 +64,6 @@ class ActivityController extends Controller implements HasMiddleware
         $days = $request->validate(['days' => ['required', 'integer', 'min:7']])['days'];
         $deleted = Activity::query()->where('created_at', '<', now()->subDays($days))->delete();
 
-        return back()->with('success', "{$deleted} old entries deleted.");
+        return back()->with('success', __(':deleted old entries deleted.', ['deleted' => $deleted]));
     }
 }

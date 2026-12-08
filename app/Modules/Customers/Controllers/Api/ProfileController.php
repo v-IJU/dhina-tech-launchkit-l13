@@ -90,7 +90,7 @@ class ProfileController extends Controller
         $customer->update(['password' => $request->input('password')]);
         $customer->tokens()->whereKeyNot($customer->currentAccessToken()->getKey())->delete();
 
-        return response()->json(['message' => 'Password changed.']);
+        return response()->json(['message' => __('Password changed.')]);
     }
 
     /**
@@ -101,12 +101,12 @@ class ProfileController extends Controller
         $customer = $this->customer($request);
 
         if ($customer->hasVerifiedEmail()) {
-            return response()->json(['message' => 'Your email address is already confirmed.']);
+            return response()->json(['message' => __('Your email address is already confirmed.')]);
         }
 
         $customer->sendEmailVerificationNotification();
 
-        return response()->json(['message' => "A new confirmation link has been sent to {$customer->email}."]);
+        return response()->json(['message' => __('A new confirmation link has been sent to :email.', ['email' => $customer->email])]);
     }
 
     /**
@@ -126,7 +126,7 @@ class ProfileController extends Controller
         $customer->tokens()->delete();
         $customer->delete();
 
-        return response()->json(['message' => 'Your account has been deleted.']);
+        return response()->json(['message' => __('Your account has been deleted.')]);
     }
 
     private function customer(Request $request): Customer

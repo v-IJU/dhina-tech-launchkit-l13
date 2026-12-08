@@ -125,7 +125,7 @@ class IntegrationController extends Controller implements HasMiddleware
         $this->testOrFail($integration);
         $integration->save();
 
-        return redirect()->route('admin.integrations.index')->with('success', "Mailbox {$integration->account} connected.");
+        return redirect()->route('admin.integrations.index')->with('success', __('Mailbox :account connected.', ['account' => $integration->account]));
     }
 
     public function updateImap(Request $request, Integration $integration): RedirectResponse
@@ -141,7 +141,7 @@ class IntegrationController extends Controller implements HasMiddleware
         $this->testOrFail($integration);
         $integration->save();
 
-        return redirect()->route('admin.integrations.index')->with('success', "Mailbox {$integration->account} updated.");
+        return redirect()->route('admin.integrations.index')->with('success', __('Mailbox :account updated.', ['account' => $integration->account]));
     }
 
     /** Name, "create tickets", default assignee. */
@@ -165,7 +165,7 @@ class IntegrationController extends Controller implements HasMiddleware
         $integration->putSetting('assign_to', $assign === null ? null : (str_starts_with($assign, 'role:') ? $assign : (int) $assign));
         $integration->save();
 
-        return back()->with('success', 'Saved.');
+        return back()->with('success', __('Saved.'));
     }
 
     public function test(Integration $integration): RedirectResponse
@@ -177,20 +177,20 @@ class IntegrationController extends Controller implements HasMiddleware
             return back()->with('error', "{$integration->name}: ".$e->getMessage());
         }
 
-        return back()->with('success', "{$integration->name} works.");
+        return back()->with('success', __(':name works.', ['name' => $integration->name]));
     }
 
     /** "Fetch now" instead of waiting for the next minute. */
     public function sync(Integration $integration): RedirectResponse
     {
         if (! class_exists(FetchMailbox::class) || ! module_enabled('tickets')) {
-            return back()->with('error', 'Turn on the Tickets module first.');
+            return back()->with('error', __('Turn on the Tickets module first.'));
         }
         $created = (new FetchMailbox($integration->id, force: true))->handle(app(InboundProcessor::class));
         $integration->refresh();
 
         return $integration->status === Integration::CONNECTED
-            ? back()->with('success', "{$integration->name}: {$created} new email(s).")
+            ? back()->with('success', __(':name: :created new email(s).', ['name' => $integration->name, 'created' => $created]))
             : back()->with('error', "{$integration->name}: {$integration->last_error}");
     }
 
@@ -200,7 +200,7 @@ class IntegrationController extends Controller implements HasMiddleware
         $integration->delete();
         activity('integrations')->event('deleted')->log('Disconnected '.Providers::label($integration->provider).' '.$integration->account);
 
-        return redirect()->route('admin.integrations.index')->with('success', "{$integration->name} disconnected. Existing tickets are kept.");
+        return redirect()->route('admin.integrations.index')->with('success', __(':name disconnected. Existing tickets are kept.', ['name' => $integration->name]));
     }
 
     /** @return array<string, mixed> */

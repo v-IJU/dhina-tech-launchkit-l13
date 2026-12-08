@@ -4,13 +4,13 @@
         <thead>
             <tr>
                 <x-admin.datatable.check-all :table="$table" />
-                <x-admin.datatable.th :table="$table" sort="client_name">Client name</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="company">Company</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="rating">Rating</x-admin.datatable.th>
-                <th>Photo</th>
-                <x-admin.datatable.th :table="$table" sort="is_active">Status</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="created_at">Created</x-admin.datatable.th>
-                <th class="text-end">Actions</th>
+                <x-admin.datatable.th :table="$table" sort="client_name">{{ __('Client name') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="company">{{ __('Company') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="rating">{{ __('Rating') }}</x-admin.datatable.th>
+                <th>{{ __('Photo') }}</th>
+                <x-admin.datatable.th :table="$table" sort="is_active">{{ __('Status') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="created_at">{{ __('Created') }}</x-admin.datatable.th>
+                <th class="text-end">{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -31,7 +31,8 @@
                         @can('testimonials.edit')
                             <form method="POST" action="{{ route('admin.testimonials.toggle', $testimonial) }}">@csrf
                                 @method('PATCH')<button class="btn p-0 border-0"
-                                    title="Click to change"><x-admin.status-badge :status="(bool) $testimonial->is_active" /></button></form>
+                                    title="{{ __('Click to change') }}"><x-admin.status-badge :status="(bool) $testimonial->is_active" /></button>
+                            </form>
                         @else<x-admin.status-badge :status="(bool) $testimonial->is_active" />
                         @endcan
                     </td>

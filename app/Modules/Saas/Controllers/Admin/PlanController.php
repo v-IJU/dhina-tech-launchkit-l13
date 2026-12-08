@@ -53,7 +53,7 @@ class PlanController extends Controller implements HasMiddleware
     {
         $plan = Plan::query()->create($this->validated($request));
 
-        return redirect()->route('admin.saas.plans.index')->with('success', "Plan {$plan->name} created.");
+        return redirect()->route('admin.saas.plans.index')->with('success', __('Plan :name created.', ['name' => $plan->name]));
     }
 
     public function edit(Plan $plan, ModuleManager $modules): View
@@ -69,18 +69,18 @@ class PlanController extends Controller implements HasMiddleware
     {
         $plan->update($this->validated($request, $plan));
 
-        return redirect()->route('admin.saas.plans.index')->with('success', "Plan {$plan->name} saved. Tenants on it get the change straight away.");
+        return redirect()->route('admin.saas.plans.index')->with('success', __('Plan :name saved. Tenants on it get the change straight away.', ['name' => $plan->name]));
     }
 
     public function destroy(Plan $plan): RedirectResponse
     {
         if ($count = $plan->tenants()->count()) {
-            return back()->with('error', "{$count} tenant(s) are on {$plan->name}. Move them to another plan, or untick \"Can be chosen\" instead.");
+            return back()->with('error', __(':value tenant(s) are on :name. Move them to another plan, or untick "Can be chosen" instead.', ['value' => $count, 'name' => $plan->name]));
         }
 
         $plan->delete();
 
-        return back()->with('success', "Plan {$plan->name} deleted.");
+        return back()->with('success', __('Plan :name deleted.', ['name' => $plan->name]));
     }
 
     /**

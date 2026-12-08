@@ -25,7 +25,7 @@ class WebhookController extends Controller
         if (! $driver->verifyWebhook($request)) {
             Log::channel('stack')->warning("Rejected {$gateway} webhook: bad signature", ['ip' => $request->ip()]);
 
-            return response()->json(['message' => 'Invalid signature.'], 400);
+            return response()->json(['message' => __('Invalid signature.')], 400);
         }
 
         if ($event = $driver->parseWebhook($request)) {

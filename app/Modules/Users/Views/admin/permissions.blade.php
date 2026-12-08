@@ -18,7 +18,7 @@
         'Permissions',
     ]">
         <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-outline-secondary"><i
-                class="bi bi-arrow-left me-1"></i> Back to user</a>
+                class="bi bi-arrow-left me-1"></i> {{ __('Back to user') }}</a>
     </x-admin.page-header>
 
     <div class="row g-4">
@@ -33,34 +33,37 @@
                                 <span class="badge badge-soft-secondary"><span class="d-inline-block rounded-circle me-1"
                                         style="width: 8px; height: 8px; background: {{ $role->color }}"></span>{{ $role->display_name ?: $role->name }}</span>
                             @empty
-                                <span class="text-secondary small">No role</span>
+                                <span class="text-secondary small">{{ __('No role') }}</span>
                             @endforelse
                         </div>
                     </div>
                     <div class="text-end small">
-                        <div><span class="fw-semibold">{{ count($fromRoles) }}</span> <span class="text-secondary">from
-                                roles</span></div>
+                        <div><span class="fw-semibold">{{ count($fromRoles) }}</span> <span
+                                class="text-secondary">{{ __('from roles') }}</span></div>
                         <div><span class="fw-semibold text-primary">{{ count($extras) }}</span> <span
-                                class="text-secondary">extra for this user</span></div>
+                                class="text-secondary">{{ __('extra for this user') }}</span></div>
                     </div>
                 </div>
             </x-admin.card>
 
             @if ($user->isSuperAdmin())
-                <div class="alert alert-info mb-0"><i class="bi bi-info-circle me-1"></i> {{ $user->name }} is a super
-                    admin and passes every permission check, so extra permissions are not needed.</div>
+                <div class="alert alert-info mb-0"><i class="bi bi-info-circle me-1"></i>
+                    {{ __(':name is a super admin and passes every permission check, so extra permissions are not needed.', ['name' => $user->name]) }}
+                </div>
             @elseif ($user->is(auth()->user()))
-                <div class="alert alert-warning mb-0"><i class="bi bi-shield-lock me-1"></i> You can't change your own
-                    permissions. Ask another administrator.</div>
+                <div class="alert alert-warning mb-0"><i class="bi bi-shield-lock me-1"></i>
+                    {{ __('You can\'t change your own permissions. Ask another administrator.') }}</div>
             @else
                 <div class="alert alert-light border small mb-0 d-flex gap-2">
                     <i class="bi bi-info-circle mt-1"></i>
                     <span>
-                        <span class="badge badge-soft-secondary"><i class="bi bi-lock-fill me-1"></i>Role</span> = comes
-                        from a role; change it under <a href="{{ route('admin.roles.index') }}">Roles</a> (affects everyone
-                        with that role).
-                        Tick the other boxes to give <strong>only {{ $user->name }}</strong> an extra permission. You can
-                        only grant permissions you have yourself.
+                        <span class="badge badge-soft-secondary"><i
+                                class="bi bi-lock-fill me-1"></i>{{ __('Role') }}</span>
+                        {{ __('= comes from a role; change it under') }} <a
+                            href="{{ route('admin.roles.index') }}">{{ __('Roles') }}</a> {!! __(
+                                '(affects everyone with that role). Tick the other boxes to give <strong>only :name</strong> an extra permission. You can only grant permissions you have yourself.',
+                                ['name' => e($user->name)],
+                            ) !!}
                     </span>
                 </div>
             @endif
@@ -74,7 +77,7 @@
                         <table class="table align-middle permission-matrix mb-0">
                             <thead>
                                 <tr>
-                                    <th>Module</th>
+                                    <th>{{ __('Module') }}</th>
                                     @foreach ($actions as $action)
                                         <th>{{ ucfirst($action) }}</th>
                                     @endforeach
@@ -96,14 +99,14 @@
                                                     @endphp
                                                     @if ($c['role'])
                                                         <span class="badge badge-soft-secondary"
-                                                            title="{{ $perm }}: from a role"><i
-                                                                class="bi bi-lock-fill me-1"></i>Role</span>
+                                                            title="{{ __(':perm: from a role', ['perm' => $perm]) }}"><i
+                                                                class="bi bi-lock-fill me-1"></i>{{ __('Role') }}</span>
                                                     @else
                                                         <input type="checkbox" class="form-check-input m-0"
                                                             name="permissions[]" value="{{ $perm }}"
                                                             aria-label="{{ $perm }}" @checked($c['extra'])
                                                             @disabled(!$c['can'])
-                                                            @if (!$c['can'] && !$locked) title="You don't have {{ $perm }} yourself" @endif>
+                                                            @if (!$c['can'] && !$locked) title="{{ __('You don\'t have :perm yourself', ['perm' => $perm]) }}" @endif>
                                                     @endif
                                                 @else
                                                     <span class="text-secondary">—</span>
@@ -126,7 +129,7 @@
                                     <label class="d-flex align-items-center gap-2 border rounded-3 px-3 py-2">
                                         @if ($c['role'])
                                             <span class="badge badge-soft-secondary"><i
-                                                    class="bi bi-lock-fill me-1"></i>Role</span>
+                                                    class="bi bi-lock-fill me-1"></i>{{ __('Role') }}</span>
                                         @else
                                             <input type="checkbox" class="form-check-input m-0" name="permissions[]"
                                                 value="{{ $perm }}" @checked($c['extra'])
@@ -142,8 +145,9 @@
 
                 @unless ($locked)
                     <div class="d-flex justify-content-end gap-2">
-                        <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-outline-secondary">Cancel</a>
-                        <button class="btn btn-primary">Save extra permissions</button>
+                        <a href="{{ route('admin.users.edit', $user) }}"
+                            class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
+                        <button class="btn btn-primary">{{ __('Save extra permissions') }}</button>
                     </div>
                 @endunless
             </form>
@@ -168,7 +172,7 @@
                         @endforeach
                     </ul>
                 @empty
-                    <p class="small text-secondary mb-0">Nothing: this user only sees their profile.</p>
+                    <p class="small text-secondary mb-0">{{ __('Nothing: this user only sees their profile.') }}</p>
                 @endforelse
             </x-admin.card>
         </div>

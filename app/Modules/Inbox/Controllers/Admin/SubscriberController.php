@@ -54,14 +54,14 @@ class SubscriberController extends Controller implements HasMiddleware
 
         $count = Subscriber::query()->whereKey($data['ids'])->delete();
 
-        return back()->with('success', "{$count} subscriber(s) removed.");
+        return back()->with('success', __(':value subscriber(s) removed.', ['value' => $count]));
     }
 
     public function destroy(Subscriber $subscriber): RedirectResponse
     {
         $subscriber->delete();
 
-        return back()->with('success', "{$subscriber->email} removed.");
+        return back()->with('success', __(':email removed.', ['email' => $subscriber->email]));
     }
 
     /*

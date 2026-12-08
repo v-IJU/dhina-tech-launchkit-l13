@@ -38,7 +38,7 @@ Examples use the `art` shortcut: `alias art="docker compose exec app php artisan
 23. [Trash and restore](#23-trash-and-restore)
 24. [Import & export (Laravel Excel)](#24-import--export-laravel-excel) · [Debugbar](#24b-laravel-debugbar-local-only) · [Is the queue running?](#24c-is-the-queue-running-horizon-workers-logs)
 25. [REST API (Sanctum)](#25-rest-api-sanctum)
-26. [Multi-language website](#26-multi-language-website)
+26. [Multi-language website](#26-multi-language-website) · [Admin panel languages](#26b-admin-panel-languages)
 27. [Sign-in history and new-device alerts](#27-sign-in-history-and-new-device-alerts)
 28. [Customer accounts (website + app)](#28-customer-accounts-website--app)
 29. [Monitoring: errors, failed jobs, health checks](#29-monitoring-errors-failed-jobs-health-checks)
@@ -1526,13 +1526,17 @@ CI (`.github/workflows/ci.yml`) runs Pint, Larastan and the tests on every push.
 5. **Never edit a migration that already ran on a server.** Add a new one (`--path=app/Modules/X/Database/Migrations`).
 6. **Validate with Form Requests** and keep `$fillable` on models.
 7. **Eager-load relations** (`->with('category')`). Lazy loading throws an error locally on purpose.
-8. **Output with `{{ }}`.** Use `{!! !!}` only for HTML cleaned with `Purifier::clean()`.
+8. **Output with `{{ }}`.** Use `{!! !!}` only for HTML cleaned with `Purifier::clean()`, or for a translation with
+   tags (`{!! __('Run <code>:cmd</code>', ['cmd' => e($cmd)]) !!}`, every value through `e()`).
 9. **JS:** one feature per file in `resources/admin/js/`, hooked by `data-*` attributes, imported in `admin.js`. No inline `onclick`, no CDN scripts.
 10. **Inline `<script>` needs `nonce="{{ Vite::cspNonce() }}"`.**
 11. **Restart Horizon** after changing jobs, mails or notifications.
 12. **Before pushing:** `art test`, Pint, Larastan.
 13. **Read settings with `setting()`**, config with `config()`. Never call `env()` outside `config/*.php`.
 14. **Don't change `app/Core` casually.** Every module depends on it. Add a test when you do.
+15. **Every text a user sees goes through `__()`** (views, flash and error messages, emails). Component props
+    (`label`, `hint`, `title`…) translate themselves. Use placeholders (`__('Hi :name', [...])`), never
+    `'Hi ' . $name`. The build fails on plain English in admin views (§26b).
 
 ---
 
@@ -2022,7 +2026,7 @@ This creates `Controllers/Api/ProductController.php`, `Resources/ProductResource
 
 ## 26. Multi-language website
 
-The **public website** can be shown in several languages. The admin panel stays in English.
+The **public website** can be shown in several languages. The admin panel has its own language choice per user: section 26b.
 
 ### 26.1 Turning it on
 
@@ -2104,6 +2108,80 @@ $translation = $product->makeTranslation('ta');
 | `lang/*.json`                                | Fixed website text                                            |
 
 ---
+
+## 26b. Admin panel languages
+
+Every staff user can use the admin panel (and get their emails) in their own language. English only until you
+switch more on. Every admin text already goes through `__()`, so a new language is **a translation file, no code**.
+
+### 26b.1 Switch a language on (example: German)
+
+```bash
+docker compose exec app php artisan lang:missing de --write   # creates / tops up lang/de.json with every admin text (English values)
+```
+
+1. Translate the values in `lang/de.json`. Keep `:placeholders` and `<strong>`/`<code>` tags exactly as they are:
+   `"Delete this :item?": "Dieses :item löschen?"`.
+2. **Settings → Languages → Admin panel also in** → tick German. ("Admin panel main language" = the default for
+   users who haven't chosen.)
+3. Each user picks it in **My profile → Language** (the field appears once two languages are on).
+
+`php artisan lang:missing de` (without `--write`) shows how many texts are still untranslated. Untranslated
+texts show in English, so a half-done file is safe. The website uses the same `lang/xx.json` files
+(section 26.3): one file per language for both.
+
+### 26b.2 How it works
+
+| Piece | Where |
+|---|---|
+| User's language | `users.locale` (null = admin default); `User::preferredLocale()` so emails and notifications use it |
+| Enabled languages | Settings → Languages (`admin_default_locale`, `admin_locales`); `App\Core\Localization\AdminLocales` |
+| Applied per request | `SetUserLocale` middleware on `web` and `api` (also sets the date language). Website pages run `SetWebsiteLocale` after it, so the website keeps its own switcher |
+| Right-to-left | `<html dir="rtl">` for Arabic / Urdu (`dir` in `config/starter.php` → `locales`) |
+
+### 26b.3 Rules when you write admin code
+
+Shared pieces translate themselves, so most forms need nothing extra:
+
+- **Components** translate their text props: `label`, `hint`, `placeholder` (form fields), `title`/`subtitle`
+  (card), `title` + breadcrumbs (page header), `message` (empty), `confirm`/`body`/`button` (delete button),
+  select **option labels**, datatable filter labels. Write `label="Email"`, not `:label="__('Email')"`.
+- **Sidebar** labels and groups (from `module.json`), **permission** labels, **settings** labels and hints are
+  translated where they're shown.
+
+Everything else you write goes through `__()`:
+
+```blade
+<th>{{ __('Status') }}</th>
+<button class="btn btn-primary">{{ __('Save') }}</button>
+<input placeholder="{{ __('Search…') }}">
+{{ __('Showing :count orders', ['count' => $orders->total()]) }}             {{-- placeholders, never 'Showing ' . $n --}}
+{!! __('Run <code>:command</code> after deploy.', ['command' => e($cmd)]) !!}  {{-- tags inside: {!! !!} and e() every value --}}
+```
+
+```php
+return back()->with('success', __('Order :ref approved.', ['ref' => $order->reference]));
+abort(403, __('You cannot do that.'));
+throw ValidationException::withMessages(['email' => __('That email is taken.')]);
+```
+
+- Write the English text as the key. Never build sentences from pieces: word order differs per language.
+- Dates shown to users: `->translatedFormat('d M Y')` (month names follow the language).
+- Text that must never change (brand names, codes) needs nothing; `{{ 'Text' }}` also leaves it as is.
+
+**Build check:** `tests/Feature/AdminTranslatableTextTest.php` fails, with file:line, on any plain English left
+in an admin view or a user-facing attribute (`placeholder`, `title`, `aria-label`, `alt`, `data-confirm…`).
+Allowed words (API, CSV, brand names) are listed at the top of the test.
+
+### 26b.4 Not translated (yet)
+
+- **JavaScript texts** in the admin JS files (chat, media picker messages): English.
+- **Data typed by admins** (page content, product names): use the website translations (section 26.4).
+- **Laravel's own validation messages** ("The email field is required."): add `lang/de/validation.php`
+  (copy Laravel's file, or a community translation package) when you switch German on.
+- **Full right-to-left styling**: `dir="rtl"` flips text direction; margins/paddings (`ms-*`/`me-*`) need
+  Bootstrap's RTL build for a perfect Arabic admin.
+- Developer emails (error alerts) and artisan console output stay English.
 
 ## 27. Sign-in history and new-device alerts
 

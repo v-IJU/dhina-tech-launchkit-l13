@@ -5,10 +5,10 @@
         @can('backups.create')
             <form method="POST" action="{{ route('admin.backups.store') }}" class="d-flex gap-2">
                 @csrf
-                <button name="type" value="db" class="btn btn-outline-secondary"><i class="bi bi-database me-1"></i> Database
-                    only</button>
-                <button name="type" value="full" class="btn btn-primary"><i class="bi bi-cloud-arrow-down me-1"></i> Full
-                    backup now</button>
+                <button name="type" value="db" class="btn btn-outline-secondary"><i class="bi bi-database me-1"></i>
+                    {{ __('Database only') }}</button>
+                <button name="type" value="full" class="btn btn-primary"><i class="bi bi-cloud-arrow-down me-1"></i>
+                    {{ __('Full backup now') }}</button>
             </form>
         @endcan
     </x-admin.page-header>
@@ -19,16 +19,17 @@
                 subtitle="spatie/laravel-backup · runs daily at 02:00 from the scheduler · old ones cleaned at 01:30"
                 :flush="true">
                 @if ($diskError)
-                    <div class="alert alert-warning m-3">Backup disk not reachable: {{ $diskError }}</div>
+                    <div class="alert alert-warning m-3">
+                        {{ __('Backup disk not reachable: :disk_error', ['disk_error' => $diskError]) }}</div>
                 @endif
                 <div class="table-responsive">
                     <table class="table align-middle">
                         <thead>
                             <tr>
-                                <th>File</th>
-                                <th>Size</th>
-                                <th>Created</th>
-                                <th class="text-end">Actions</th>
+                                <th>{{ __('File') }}</th>
+                                <th>{{ __('Size') }}</th>
+                                <th>{{ __('Created') }}</th>
+                                <th class="text-end">{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -37,19 +38,21 @@
                                     <td><code>{{ $backup['name'] }}</code></td>
                                     <td class="text-secondary">{{ $backup['size'] }}</td>
                                     <td class="text-secondary">{{ $backup['date']->format('d M Y, H:i') }}
-                                        <small>({{ $backup['date']->diffForHumans() }})</small></td>
+                                        <small>({{ $backup['date']->diffForHumans() }})</small>
+                                    </td>
                                     <td class="actions">
                                         @can('backups.download')
                                             <a href="{{ route('admin.backups.download', ['path' => $backup['path']]) }}"
                                                 class="btn btn-sm btn-outline-secondary"><i class="bi bi-download"></i>
-                                                Download</a>
+                                                {{ __('Download') }}</a>
                                         @endcan
                                         @can('backups.delete')
                                             <form method="POST" action="{{ route('admin.backups.destroy') }}" class="d-inline"
-                                                data-confirm="Delete this backup?" data-confirm-button="Delete">
+                                                data-confirm="{{ __('Delete this backup?') }}"
+                                                data-confirm-button="{{ __('Delete') }}">
                                                 @csrf @method('DELETE')
                                                 <input type="hidden" name="path" value="{{ $backup['path'] }}">
-                                                <button class="btn btn-sm btn-outline-danger">Delete</button>
+                                                <button class="btn btn-sm btn-outline-danger">{{ __('Delete') }}</button>
                                             </form>
                                         @endcan
                                     </td>

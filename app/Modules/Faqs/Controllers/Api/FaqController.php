@@ -97,7 +97,7 @@ class FaqController extends Controller implements HasMiddleware
     {
         $faq->delete();
 
-        return response()->json(['message' => 'FAQ moved to the trash.']);
+        return response()->json(['message' => __('FAQ moved to the trash.')]);
     }
 
     /**

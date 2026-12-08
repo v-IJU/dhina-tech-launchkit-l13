@@ -19,8 +19,10 @@
                 <x-admin.form.checkbox name="is_active" label="Show on the website" :checked="$category->is_active" />
             </div>
             <x-slot:footer>
-                <a href="{{ route('admin.blog.categories.index') }}" class="btn btn-outline-secondary">Cancel</a>
-                <button class="btn btn-primary">{{ $category->exists ? 'Save changes' : 'Create category' }}</button>
+                <a href="{{ route('admin.blog.categories.index') }}"
+                    class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
+                <button
+                    class="btn btn-primary">{{ $category->exists ? __('Save changes') : __('Create category') }}</button>
             </x-slot:footer>
         </x-admin.card>
     </form>

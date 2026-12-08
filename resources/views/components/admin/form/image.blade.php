@@ -1,4 +1,12 @@
 @props(['name', 'label' => null, 'url' => null, 'hint' => 'JPG, PNG or WebP, up to 4 MB.', 'id' => null])
+@php
+    // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+    foreach (['label', 'hint'] as $__prop) {
+        if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+            $$__prop = __($$__prop);
+        }
+    }
+@endphp
 {{-- Direct file upload with live preview. Stored on the public disk by the controller. --}}
 @php $id = $id ?? 'f_'.$name; @endphp
 <div {{ $attributes->class(['d-flex flex-column gap-2']) }}>

@@ -14,12 +14,13 @@
     <div class="col-lg-4">
         <x-admin.card>
             <div class="d-grid gap-2">
-                <button class="btn btn-primary">{{ $faq->exists ? 'Save changes' : 'Create FAQ' }}</button>
-                <a href="{{ route('admin.faqs.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                <button class="btn btn-primary">{{ $faq->exists ? __('Save changes') : __('Create FAQ') }}</button>
+                <a href="{{ route('admin.faqs.index') }}" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
             </div>
             @if ($faq->exists)
-                <div class="small text-secondary mt-3">Created {{ $faq->created_at?->diffForHumans() }} · updated
-                    {{ $faq->updated_at?->diffForHumans() }}</div>
+                <div class="small text-secondary mt-3">
+                    {{ __('Created :created_at · updated :updated_at', ['created_at' => $faq->created_at?->diffForHumans(), 'updated_at' => $faq->updated_at?->diffForHumans()]) }}
+                </div>
             @endif
         </x-admin.card>
     </div>

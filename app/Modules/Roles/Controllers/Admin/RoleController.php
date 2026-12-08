@@ -77,7 +77,7 @@ class RoleController extends Controller implements HasMiddleware
 
         activity('roles')->performedOn($role)->event('created')->log("Created role {$role->display_name} with ".count($data['permissions'] ?? []).' permissions');
 
-        return redirect()->route('admin.roles.index')->with('success', "Role “{$role->display_name}” created.");
+        return redirect()->route('admin.roles.index')->with('success', __('Role “:display_name” created.', ['display_name' => $role->display_name]));
     }
 
     public function edit(Request $request, Role $role): View
@@ -105,23 +105,23 @@ class RoleController extends Controller implements HasMiddleware
 
         activity('roles')->performedOn($role)->event('updated')->log("Updated role {$role->display_name}");
 
-        return redirect()->route('admin.roles.index')->with('success', "Role “{$role->display_name}” saved. Changes apply immediately.");
+        return redirect()->route('admin.roles.index')->with('success', __('Role “:display_name” saved. Changes apply immediately.', ['display_name' => $role->display_name]));
     }
 
     public function destroy(Request $request, Role $role): RedirectResponse
     {
         $this->guardRole($request, $role);
         if (in_array($role->name, config('starter.system_roles'), true)) {
-            return back()->with('error', 'System roles cannot be deleted.');
+            return back()->with('error', __('System roles cannot be deleted.'));
         }
         if ($count = $role->users()->count()) {
-            return back()->with('error', "Reassign {$count} user(s) to another role before deleting “{$role->display_name}”.");
+            return back()->with('error', __('Reassign :value user(s) to another role before deleting “:display_name”.', ['value' => $count, 'display_name' => $role->display_name]));
         }
 
         $role->delete();
         $this->flush();
 
-        return back()->with('success', 'Role deleted.');
+        return back()->with('success', __('Role deleted.'));
     }
 
     /**
@@ -138,7 +138,7 @@ class RoleController extends Controller implements HasMiddleware
             'color' => ['required', Rule::in(self::COLORS)],
             'permissions' => ['array'],
             'permissions.*' => ['string', 'max:100'],
-        ], ['name.unique' => 'A role with this name already exists.']);
+        ], ['name.unique' => __('A role with this name already exists.')]);
     }
 
     /**
@@ -201,8 +201,8 @@ class RoleController extends Controller implements HasMiddleware
         if ($me->isSuperAdmin()) {
             return;
         }
-        abort_if($me->hasRole($role->name), 403, 'You cannot change your own role. Ask a super admin.');
-        abort_unless($me->canGiveRole($role), 403, 'This role has permissions you don\'t have, so you can\'t change it.');
+        abort_if($me->hasRole($role->name), 403, __('You cannot change your own role. Ask a super admin.'));
+        abort_unless($me->canGiveRole($role), 403, __('This role has permissions you don\'t have, so you can\'t change it.'));
     }
 
     /**

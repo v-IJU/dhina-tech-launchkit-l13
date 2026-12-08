@@ -53,14 +53,14 @@ class ErrorController extends Controller implements HasMiddleware
     {
         $error->forceFill(['resolved_at' => $error->resolved_at ? null : now()])->save();
 
-        return back()->with('success', $error->resolved_at ? 'Marked as fixed. You will be told if it happens again.' : 'Marked as open.');
+        return back()->with('success', $error->resolved_at ? __('Marked as fixed. You will be told if it happens again.') : __('Marked as open.'));
     }
 
     public function destroy(ErrorLog $error): RedirectResponse
     {
         $error->delete();
 
-        return redirect()->route('admin.errors.index')->with('success', 'Error deleted.');
+        return redirect()->route('admin.errors.index')->with('success', __('Error deleted.'));
     }
 
     public function bulk(Request $request): RedirectResponse
@@ -74,13 +74,13 @@ class ErrorController extends Controller implements HasMiddleware
         $query = ErrorLog::query()->whereKey($data['ids']);
         $count = $data['action'] === 'resolve' ? $query->update(['resolved_at' => now()]) : $query->delete();
 
-        return back()->with('success', "{$count} error(s) updated.");
+        return back()->with('success', __(':value error(s) updated.', ['value' => $count]));
     }
 
     public function clearResolved(): RedirectResponse
     {
         $count = ErrorLog::query()->whereNotNull('resolved_at')->delete();
 
-        return back()->with('success', "{$count} fixed error(s) deleted.");
+        return back()->with('success', __(':value fixed error(s) deleted.', ['value' => $count]));
     }
 }

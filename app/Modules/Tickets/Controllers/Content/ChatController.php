@@ -123,7 +123,7 @@ class ChatController extends Controller
             $data['message'] = trim($form->label."\n".$lines."\n\n".($data['message'] ?? ''));
             $data['subject'] = $form->label.' · '.$data['name'];
         }
-        abort_if(trim((string) ($data['message'] ?? '')) === '', 422, 'Please write a message.');
+        abort_if(trim((string) ($data['message'] ?? '')) === '', 422, __('Please write a message.'));
 
         [$ticket, $token] = ChatWidget::start($data, $request);
         ChatWidget::attachBotContext($ticket, (array) ($data['transcript'] ?? []), $data['context'] ?? null, $form);
@@ -169,7 +169,7 @@ class ChatController extends Controller
     {
         $ticket = $this->ticket($request);
         if (ChatWidget::ended($ticket)) {
-            return response()->json(['message' => 'This conversation has ended. Please start a new chat.', 'ended' => true], 409);
+            return response()->json(['message' => __('This conversation has ended. Please start a new chat.'), 'ended' => true], 409);
         }
         $data = $request->validate(['body' => ['required', 'string', 'max:5000']]);
         ChatWidget::markSeen($ticket, $request->integer('seen'));
@@ -183,7 +183,7 @@ class ChatController extends Controller
         abort_unless(ChatWidget::enabled(), 404);
         $ticket = ChatWidget::findByToken($request->header('X-Chat-Token'));
         if ($ticket === null) {
-            abort(404, 'Chat not found.');
+            abort(404, __('Chat not found.'));
         }
 
         return $ticket;

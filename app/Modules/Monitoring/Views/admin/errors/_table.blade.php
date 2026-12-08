@@ -5,13 +5,15 @@
         <thead>
             <tr>
                 <x-admin.datatable.check-all :table="$table" />
-                <x-admin.datatable.th :table="$table" sort="class">Error</x-admin.datatable.th>
-                <th>Where</th>
-                <x-admin.datatable.th :table="$table" sort="occurrences" class="text-end">Count</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="last_seen_at">Last seen</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="first_seen_at">First seen</x-admin.datatable.th>
-                <th>Status</th>
-                <th class="text-end">Actions</th>
+                <x-admin.datatable.th :table="$table" sort="class">{{ __('Error') }}</x-admin.datatable.th>
+                <th>{{ __('Where') }}</th>
+                <x-admin.datatable.th :table="$table" sort="occurrences"
+                    class="text-end">{{ __('Count') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="last_seen_at">{{ __('Last seen') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table"
+                    sort="first_seen_at">{{ __('First seen') }}</x-admin.datatable.th>
+                <th>{{ __('Status') }}</th>
+                <th class="text-end">{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -21,7 +23,7 @@
                     <td style="max-width: 520px">
                         <a href="{{ route('admin.errors.show', $error) }}"
                             class="fw-semibold text-body">{{ $error->shortClass() }}</a>
-                        <div class="text-truncate">{{ $error->message ?: '(no message)' }}</div>
+                        <div class="text-truncate">{{ $error->message ?: __('(no message)') }}</div>
                         <small class="code text-secondary">{{ $error->location() }}</small>
                     </td>
                     <td style="max-width: 260px">
@@ -29,8 +31,10 @@
                             <span
                                 class="badge badge-soft-secondary">{{ $where[$error->user_type] ?? $error->user_type }}</span>
                         @endif
-                        <div class="small text-secondary text-truncate" title="{{ $error->url }}">{{ $error->method }}
-                            {{ $error->url ? (\Illuminate\Support\Str::after($error->url, url('/')) ?: '/') : '' }}</div>
+                        <div class="small text-secondary text-truncate" title="{{ $error->url }}">
+                            {{ $error->method }}
+                            {{ $error->url ? (\Illuminate\Support\Str::after($error->url, url('/')) ?: '/') : '' }}
+                        </div>
                     </td>
                     <td class="text-end fw-semibold">{{ number_format($error->occurrences) }}</td>
                     <td class="text-secondary text-nowrap" title="{{ $error->last_seen_at }}">
@@ -38,15 +42,15 @@
                     <td class="text-secondary text-nowrap">{{ $error->first_seen_at?->format('d M Y, H:i') }}</td>
                     <td>
                         @if ($error->resolved_at)
-                            <span class="badge badge-soft-success">Fixed</span>
+                            <span class="badge badge-soft-success">{{ __('Fixed') }}</span>
                         @else
-                            <span class="badge badge-soft-danger">Open</span>
+                            <span class="badge badge-soft-danger">{{ __('Open') }}</span>
                         @endif
                     </td>
                     <td class="actions">
                         <a href="{{ route('admin.errors.show', $error) }}"
-                            class="btn btn-sm btn-icon btn-outline-secondary" aria-label="View error"
-                            data-bs-toggle="tooltip" title="View"><i class="bi bi-eye"></i></a>
+                            class="btn btn-sm btn-icon btn-outline-secondary" aria-label="{{ __('View error') }}"
+                            data-bs-toggle="tooltip" title="{{ __('View') }}"><i class="bi bi-eye"></i></a>
                         @can('monitoring.manage')
                             <form method="POST" action="{{ route('admin.errors.resolve', $error) }}" class="d-inline">
                                 @csrf

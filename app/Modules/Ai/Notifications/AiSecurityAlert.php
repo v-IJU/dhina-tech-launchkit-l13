@@ -36,8 +36,8 @@ class AiSecurityAlert extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject($this->subject.' · '.setting('site_name', config('app.name')))
             ->line($this->body)
-            ->line('If this wasn\'t expected, revoke the token (the user deletes it under My profile > Security > API tokens), remove the user\'s AI permissions (Users > key icon or their role) or turn AI clients off under Settings > AI.')
-            ->action('See AI activity', $this->url);
+            ->line(__('If this wasn\'t expected, revoke the token (the user deletes it under My profile > Security > API tokens), remove the user\'s AI permissions (Users > key icon or their role) or turn AI clients off under Settings > AI.'))
+            ->action(__('See AI activity'), $this->url);
     }
 
     /**

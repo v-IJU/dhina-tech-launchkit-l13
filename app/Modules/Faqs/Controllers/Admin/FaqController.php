@@ -74,7 +74,7 @@ class FaqController extends Controller implements HasMiddleware
         $data = $this->prepare($request, $request->validated());
         Faq::create($data);
 
-        return redirect()->route('admin.faqs.index')->with('success', 'FAQ created.');
+        return redirect()->route('admin.faqs.index')->with('success', __('FAQ created.'));
     }
 
     public function edit(Faq $faq): View
@@ -87,28 +87,28 @@ class FaqController extends Controller implements HasMiddleware
         $data = $this->prepare($request, $request->validated(), $faq);
         $faq->update($data);
 
-        return redirect()->route('admin.faqs.index')->with('success', 'FAQ updated.');
+        return redirect()->route('admin.faqs.index')->with('success', __('FAQ updated.'));
     }
 
     public function destroy(Faq $faq): RedirectResponse
     {
         $faq->delete();
 
-        return back()->with('success', 'FAQ moved to the trash.');
+        return back()->with('success', __('FAQ moved to the trash.'));
     }
 
     public function restore(Faq $faq): RedirectResponse
     {
         $faq->restore();
 
-        return back()->with('success', 'FAQ restored.');
+        return back()->with('success', __('FAQ restored.'));
     }
 
     public function forceDelete(Faq $faq): RedirectResponse
     {
         $faq->forceDelete(); // the model removes its uploaded files
 
-        return back()->with('success', 'FAQ deleted forever.');
+        return back()->with('success', __('FAQ deleted forever.'));
     }
 
     /**

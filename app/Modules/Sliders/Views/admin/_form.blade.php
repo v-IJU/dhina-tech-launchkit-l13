@@ -16,12 +16,14 @@
     <div class="col-lg-4">
         <x-admin.card>
             <div class="d-grid gap-2">
-                <button class="btn btn-primary">{{ $slider->exists ? 'Save changes' : 'Create slider' }}</button>
-                <a href="{{ route('admin.sliders.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                <button
+                    class="btn btn-primary">{{ $slider->exists ? __('Save changes') : __('Create slider') }}</button>
+                <a href="{{ route('admin.sliders.index') }}" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
             </div>
             @if ($slider->exists)
-                <div class="small text-secondary mt-3">Created {{ $slider->created_at?->diffForHumans() }} · updated
-                    {{ $slider->updated_at?->diffForHumans() }}</div>
+                <div class="small text-secondary mt-3">
+                    {{ __('Created :created_at · updated :updated_at', ['created_at' => $slider->created_at?->diffForHumans(), 'updated_at' => $slider->updated_at?->diffForHumans()]) }}
+                </div>
             @endif
         </x-admin.card>
     </div>

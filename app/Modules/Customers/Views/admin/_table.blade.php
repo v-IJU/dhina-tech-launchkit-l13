@@ -4,14 +4,15 @@
         <thead>
             <tr>
                 <x-admin.datatable.check-all :table="$table" />
-                <x-admin.datatable.th :table="$table" sort="name">Customer</x-admin.datatable.th>
-                <th>Phone</th>
-                <x-admin.datatable.th :table="$table" sort="status">Status</x-admin.datatable.th>
-                <th>Email</th>
-                <th>2FA</th>
-                <x-admin.datatable.th :table="$table" sort="last_login_at">Last sign-in</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="created_at">Joined</x-admin.datatable.th>
-                <th class="text-end">Actions</th>
+                <x-admin.datatable.th :table="$table" sort="name">{{ __('Customer') }}</x-admin.datatable.th>
+                <th>{{ __('Phone') }}</th>
+                <x-admin.datatable.th :table="$table" sort="status">{{ __('Status') }}</x-admin.datatable.th>
+                <th>{{ __('Email') }}</th>
+                <th>{{ __('2FA') }}</th>
+                <x-admin.datatable.th :table="$table"
+                    sort="last_login_at">{{ __('Last sign-in') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="created_at">{{ __('Joined') }}</x-admin.datatable.th>
+                <th class="text-end">{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -36,19 +37,21 @@
                     <td><x-admin.status-badge :status="$customer->status" /></td>
                     <td>
                         @if ($customer->email_verified_at)
-                            <span class="badge badge-soft-success"><i class="bi bi-check2 me-1"></i>Confirmed</span>
+                            <span class="badge badge-soft-success"><i
+                                    class="bi bi-check2 me-1"></i>{{ __('Confirmed') }}</span>
                         @else
-                            <span class="badge badge-soft-warning">Not confirmed</span>
+                            <span class="badge badge-soft-warning">{{ __('Not confirmed') }}</span>
                         @endif
                     </td>
                     <td>
                         @if ($customer->two_factor_confirmed_at)
-                            <span class="badge badge-soft-success">On</span>
+                            <span class="badge badge-soft-success">{{ __('On') }}</span>
                         @else
-                            <span class="badge badge-soft-secondary">Off</span>
+                            <span class="badge badge-soft-secondary">{{ __('Off') }}</span>
                         @endif
                     </td>
-                    <td class="text-secondary text-nowrap">{{ $customer->last_login_at?->diffForHumans() ?? 'Never' }}
+                    <td class="text-secondary text-nowrap">
+                        {{ $customer->last_login_at?->diffForHumans() ?? __('Never') }}
                     </td>
                     <td class="text-secondary text-nowrap">{{ $customer->created_at?->format('d M Y') }}</td>
                     <td class="actions">
@@ -64,25 +67,26 @@
                                 @if ($customer->isActive())
                                     <form method="POST" action="{{ route('admin.customers.impersonate', $customer) }}"
                                         class="d-inline" target="_blank"
-                                        data-confirm="Open the website as {{ $customer->name }}?"
-                                        data-confirm-body="Opens in a new tab. You stay signed in to the admin panel. Use the amber bar on the website to finish."
-                                        data-confirm-button="Open website">
+                                        data-confirm="{{ __('Open the website as :name?', ['name' => $customer->name]) }}"
+                                        data-confirm-body="{{ __('Opens in a new tab. You stay signed in to the admin panel. Use the amber bar on the website to finish.') }}"
+                                        data-confirm-button="{{ __('Open website') }}">
                                         @csrf
                                         <button class="btn btn-sm btn-icon btn-outline-secondary"
-                                            aria-label="Sign in as {{ $customer->name }}" data-bs-toggle="tooltip"
-                                            title="Sign in as customer"><i class="bi bi-box-arrow-up-right"></i></button>
+                                            aria-label="{{ __('Sign in as :name', ['name' => $customer->name]) }}"
+                                            data-bs-toggle="tooltip" title="{{ __('Sign in as customer') }}"><i
+                                                class="bi bi-box-arrow-up-right"></i></button>
                                     </form>
                                 @endif
                             @endcan
                             <a href="{{ route('admin.customers.show', $customer) }}"
                                 class="btn btn-sm btn-icon btn-outline-secondary"
-                                aria-label="View {{ $customer->name }}" data-bs-toggle="tooltip" title="View"><i
-                                    class="bi bi-eye"></i></a>
+                                aria-label="{{ __('View :name', ['name' => $customer->name]) }}"
+                                data-bs-toggle="tooltip" title="{{ __('View') }}"><i class="bi bi-eye"></i></a>
                             @can('customers.edit')
                                 <a href="{{ route('admin.customers.edit', $customer) }}"
                                     class="btn btn-sm btn-icon btn-outline-secondary"
-                                    aria-label="Edit {{ $customer->name }}" data-bs-toggle="tooltip" title="Edit"><i
-                                        class="bi bi-pencil"></i></a>
+                                    aria-label="{{ __('Edit :name', ['name' => $customer->name]) }}"
+                                    data-bs-toggle="tooltip" title="{{ __('Edit') }}"><i class="bi bi-pencil"></i></a>
                             @endcan
                             @can('customers.delete')
                                 <x-admin.delete-button :action="route('admin.customers.destroy', $customer)" :confirm="'Delete ' . $customer->name . '?'"

@@ -97,7 +97,7 @@ class SliderController extends Controller implements HasMiddleware
     {
         $slider->delete();
 
-        return response()->json(['message' => 'Slider moved to the trash.']);
+        return response()->json(['message' => __('Slider moved to the trash.')]);
     }
 
     /**

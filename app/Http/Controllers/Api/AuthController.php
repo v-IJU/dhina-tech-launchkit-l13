@@ -36,7 +36,7 @@ class AuthController extends Controller
      */
     public function token(Request $request): JsonResponse
     {
-        abort_unless(setting('api_enabled', true), 503, 'The API is turned off.');
+        abort_unless(setting('api_enabled', true), 503, __('The API is turned off.'));
 
         $data = $request->validate([
             'email' => ['required', 'email'],
@@ -54,7 +54,7 @@ class AuthController extends Controller
         }
 
         if ($user->status !== 'active') {
-            throw ValidationException::withMessages(['email' => "This account is {$user->status}."]);
+            throw ValidationException::withMessages(['email' => __('This account is :status.', ['status' => $user->status])]);
         }
 
         // Accounts with two-factor authentication must also send the current 6-digit code.
@@ -62,10 +62,10 @@ class AuthController extends Controller
             if (! $this->validTwoFactorCode($user, (string) ($data['code'] ?? ''))) {
                 event(new Failed('sanctum', $user, ['email' => $data['email']]));
 
-                throw ValidationException::withMessages(['code' => 'Enter the 6-digit code from your authenticator app (or a recovery code).']);
+                throw ValidationException::withMessages(['code' => __('Enter the 6-digit code from your authenticator app (or a recovery code).')]);
             }
         } elseif ($user->require_two_factor || (setting('enforce_2fa') && $user->hasAnyRole([config('starter.super_admin_role'), 'admin']))) {
-            throw ValidationException::withMessages(['email' => 'Set up two-factor authentication in the admin panel before using the API.']);
+            throw ValidationException::withMessages(['email' => __('Set up two-factor authentication in the admin panel before using the API.')]);
         }
 
         event(new Login('sanctum', $user, false)); // sign-in history, last login, new-device email
@@ -97,7 +97,7 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'Token revoked.']);
+        return response()->json(['message' => __('Token revoked.')]);
     }
 
     /**

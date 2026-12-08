@@ -1,4 +1,12 @@
 @props(['table', 'search' => 'Search…'])
+@php
+    // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+    foreach (['search'] as $__prop) {
+        if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+            $$__prop = __($$__prop);
+        }
+    }
+@endphp
 {{--
     Server-side list table (search, filters, date range, sort, per-page, export, bulk actions).
     The rows live in a partial so datatable.js can reload just that part:
@@ -17,10 +25,10 @@
         <div class="datatable-tabs px-3 pt-3">
             <ul class="nav nav-tabs-soft">
                 <li class="nav-item"><a href="{{ $table->trashUrl(false) }}"
-                        class="nav-link {{ $table->inTrash() ? '' : 'active' }}">All</a></li>
+                        class="nav-link {{ $table->inTrash() ? '' : 'active' }}">{{ __('All') }}</a></li>
                 <li class="nav-item">
                     <a href="{{ $table->trashUrl(true) }}" class="nav-link {{ $table->inTrash() ? 'active' : '' }}">
-                        <i class="bi bi-trash3 me-1"></i>Trash <span
+                        <i class="bi bi-trash3 me-1"></i>{{ __('Trash') }} <span
                             class="badge badge-soft-secondary">{{ $table->trashCount() }}</span>
                     </a>
                 </li>
@@ -38,7 +46,7 @@
 
             @if ($table->hasSearch())
                 <div style="flex: 1 1 200px; max-width: 300px">
-                    <label class="form-label small text-secondary mb-1" for="search_q">Search</label>
+                    <label class="form-label small text-secondary mb-1" for="search_q">{{ __('Search') }}</label>
                     <x-admin.search :placeholder="$search" />
                 </div>
             @endif
@@ -46,12 +54,13 @@
             @foreach ($table->filters() as $name => $filter)
                 <div>
                     <label class="form-label small text-secondary mb-1"
-                        for="dt_{{ $name }}">{{ $filter['label'] }}</label>
+                        for="dt_{{ $name }}">{{ __($filter['label']) }}</label>
                     <select name="{{ $name }}" id="dt_{{ $name }}" class="form-select"
                         style="min-width: 130px" data-datatable-filter>
-                        <option value="">All</option>
+                        <option value="">{{ __('All') }}</option>
                         @foreach ($filter['options'] as $value => $label)
-                            <option value="{{ $value }}" @selected((string) $filter['value'] === (string) $value)>{{ $label }}
+                            <option value="{{ $value }}" @selected((string) $filter['value'] === (string) $value)>
+                                {{ is_string($label) ? __($label) : $label }}
                             </option>
                         @endforeach
                     </select>
@@ -60,13 +69,13 @@
 
             @if ($table->hasDateRange())
                 <div>
-                    <label class="form-label small text-secondary mb-1" for="dt_from">{{ $table->dateLabel() }}
-                        from</label>
+                    <label class="form-label small text-secondary mb-1"
+                        for="dt_from">{{ __(':date_label from', ['date_label' => $table->dateLabel()]) }}</label>
                     <input type="date" name="from" id="dt_from" value="{{ request('from') }}"
                         class="form-control" data-datatable-filter>
                 </div>
                 <div>
-                    <label class="form-label small text-secondary mb-1" for="dt_to">to</label>
+                    <label class="form-label small text-secondary mb-1" for="dt_to">{{ __('to') }}</label>
                     <input type="date" name="to" id="dt_to" value="{{ request('to') }}"
                         class="form-control" data-datatable-filter>
                 </div>
@@ -74,11 +83,11 @@
 
             {{ $toolbar ?? '' }}
 
-            <noscript><button class="btn btn-outline-secondary">Apply</button></noscript>
+            <noscript><button class="btn btn-outline-secondary">{{ __('Apply') }}</button></noscript>
             <a href="{{ $table->resetUrl() }}"
                 class="btn btn-link text-secondary px-1 {{ $table->isFiltered() ? '' : 'd-none' }}"
                 data-datatable-reset>
-                <i class="bi bi-x-circle me-1"></i>Reset
+                <i class="bi bi-x-circle me-1"></i>{{ __('Reset') }}
             </a>
 
             <div class="d-flex gap-2 ms-auto">
@@ -87,14 +96,16 @@
                     <div class="dropdown">
                         <button type="button" class="btn btn-outline-secondary text-nowrap dropdown-toggle"
                             data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-download me-1"></i>Export
+                            <i class="bi bi-download me-1"></i>{{ __('Export') }}
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="{{ $table->exportUrl('xlsx') }}"
                                     data-datatable-export="xlsx"><i
-                                        class="bi bi-file-earmark-excel me-2 text-success"></i>Excel (.xlsx)</a></li>
+                                        class="bi bi-file-earmark-excel me-2 text-success"></i>{{ __('Excel (.xlsx)') }}</a>
+                            </li>
                             <li><a class="dropdown-item" href="{{ $table->exportUrl('csv') }}"
-                                    data-datatable-export="csv"><i class="bi bi-filetype-csv me-2"></i>CSV</a></li>
+                                    data-datatable-export="csv"><i
+                                        class="bi bi-filetype-csv me-2"></i>{{ __('CSV') }}</a></li>
                         </ul>
                     </div>
                 @endif
@@ -107,15 +118,15 @@
             class="d-none d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom bg-primary-subtle">
             @csrf
             <span data-bulk-ids></span>
-            <strong class="me-2"><span data-bulk-count>0</span> selected</strong>
+            <strong class="me-2"><span data-bulk-count>0</span> {{ __('selected') }}</strong>
             @foreach ($bulkActions as $action => $button)
                 <button name="action" value="{{ $action }}" class="btn btn-sm {{ $button['class'] }}"
-                    @if ($action === 'delete') data-confirm="Delete the selected items?" data-confirm-body="They go to the Trash and can be restored." data-confirm-button="Delete" @endif
-                    @if ($action === 'force-delete') data-confirm="Delete the selected items forever?" data-confirm-body="This cannot be undone." data-confirm-button="Delete forever" @endif>
+                    @if ($action === 'delete') data-confirm="{{ __('Delete the selected items?') }}" data-confirm-body="{{ __('They go to the Trash and can be restored.') }}" data-confirm-button="{{ __('Delete') }}" @endif
+                    @if ($action === 'force-delete') data-confirm="{{ __('Delete the selected items forever?') }}" data-confirm-body="{{ __('This cannot be undone.') }}" data-confirm-button="{{ __('Delete forever') }}" @endif>
                     <i class="bi {{ $button['icon'] }} me-1"></i>{{ $button['label'] }}
                 </button>
             @endforeach
-            <button type="button" class="btn btn-sm btn-link" data-bulk-clear>Clear</button>
+            <button type="button" class="btn btn-sm btn-link" data-bulk-clear>{{ __('Clear') }}</button>
         </form>
     @endif
 

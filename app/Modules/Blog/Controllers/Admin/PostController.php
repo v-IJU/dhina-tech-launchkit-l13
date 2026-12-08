@@ -126,7 +126,7 @@ class PostController extends Controller implements HasMiddleware
     {
         $post->delete();
 
-        return redirect()->route('admin.blog.posts.index')->with('success', 'Post moved to the trash.');
+        return redirect()->route('admin.blog.posts.index')->with('success', __('Post moved to the trash.'));
     }
 
     /**
@@ -146,14 +146,14 @@ class PostController extends Controller implements HasMiddleware
     {
         $post->restore();
 
-        return back()->with('success', 'Post restored.');
+        return back()->with('success', __('Post restored.'));
     }
 
     public function forceDelete(Post $post): RedirectResponse
     {
         $post->forceDelete();
 
-        return back()->with('success', 'Post deleted forever.');
+        return back()->with('success', __('Post deleted forever.'));
     }
 
     /**

@@ -4,12 +4,12 @@
         <thead>
             <tr>
                 <x-admin.datatable.check-all :table="$table" />
-                <x-admin.datatable.th :table="$table" sort="question">Question</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="group_name">Group name</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="sort_order">Sort order</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="is_active">Status</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="created_at">Created</x-admin.datatable.th>
-                <th class="text-end">Actions</th>
+                <x-admin.datatable.th :table="$table" sort="question">{{ __('Question') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="group_name">{{ __('Group name') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="sort_order">{{ __('Sort order') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="is_active">{{ __('Status') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="created_at">{{ __('Created') }}</x-admin.datatable.th>
+                <th class="text-end">{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -23,7 +23,8 @@
                         @can('faqs.edit')
                             <form method="POST" action="{{ route('admin.faqs.toggle', $faq) }}">@csrf
                                 @method('PATCH')<button class="btn p-0 border-0"
-                                    title="Click to change"><x-admin.status-badge :status="(bool) $faq->is_active" /></button></form>
+                                    title="{{ __('Click to change') }}"><x-admin.status-badge :status="(bool) $faq->is_active" /></button>
+                            </form>
                         @else<x-admin.status-badge :status="(bool) $faq->is_active" />
                         @endcan
                     </td>

@@ -60,7 +60,7 @@ class FailedJobController extends Controller implements HasMiddleware
     {
         Artisan::call('queue:forget', ['id' => $job->uuid]);
 
-        return redirect()->route('admin.failed-jobs.index')->with('success', 'Failed job deleted.');
+        return redirect()->route('admin.failed-jobs.index')->with('success', __('Failed job deleted.'));
     }
 
     public function bulk(Request $request): RedirectResponse
@@ -87,7 +87,7 @@ class FailedJobController extends Controller implements HasMiddleware
         $count = FailedJob::query()->count();
         Artisan::call('queue:retry', ['id' => ['all']]);
 
-        return back()->with('success', "{$count} job(s) sent back to the queue.");
+        return back()->with('success', __(':value job(s) sent back to the queue.', ['value' => $count]));
     }
 
     public function flush(): RedirectResponse
@@ -95,6 +95,6 @@ class FailedJobController extends Controller implements HasMiddleware
         $count = FailedJob::query()->count();
         Artisan::call('queue:flush');
 
-        return back()->with('success', "{$count} failed job(s) deleted.");
+        return back()->with('success', __(':value failed job(s) deleted.', ['value' => $count]));
     }
 }

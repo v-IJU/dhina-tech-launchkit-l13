@@ -68,14 +68,14 @@ class ChatBotController extends Controller implements HasMiddleware
         $node = ChatBotNode::query()->create($this->validated($request) + ['sort_order' => 0]);
         $node->update(['sort_order' => ChatBotNode::query()->forContext($node->context)->where('parent_id', $node->parent_id)->max('sort_order') + 1]);
 
-        return redirect()->route('admin.tickets.bot', ['context' => $node->context, 'edit' => $node->id])->with('success', "Button “{$node->label}” added.");
+        return redirect()->route('admin.tickets.bot', ['context' => $node->context, 'edit' => $node->id])->with('success', __('Button “:label” added.', ['label' => $node->label]));
     }
 
     public function update(Request $request, ChatBotNode $node): RedirectResponse
     {
         $node->update($this->validated($request, $node));
 
-        return redirect()->route('admin.tickets.bot', ['context' => $node->context, 'edit' => $node->id])->with('success', 'Saved.');
+        return redirect()->route('admin.tickets.bot', ['context' => $node->context, 'edit' => $node->id])->with('success', __('Saved.'));
     }
 
     public function destroy(ChatBotNode $node): RedirectResponse
@@ -83,7 +83,7 @@ class ChatBotController extends Controller implements HasMiddleware
         $context = $node->context;
         $node->delete();   // its sub-buttons go too (cascade)
 
-        return redirect()->route('admin.tickets.bot', ['context' => $context])->with('success', 'Button deleted.');
+        return redirect()->route('admin.tickets.bot', ['context' => $context])->with('success', __('Button deleted.'));
     }
 
     /** ↑ / ↓ among its siblings. */
@@ -106,7 +106,7 @@ class ChatBotController extends Controller implements HasMiddleware
         $data = $request->validate(['chat_bot_name' => ['nullable', 'string', 'max:40']]);
         $settings->set(['chat_bot_enabled' => $request->boolean('chat_bot_enabled'), 'chat_bot_name' => $data['chat_bot_name'] ?? null]);
 
-        return back()->with('success', 'Bot settings saved.');
+        return back()->with('success', __('Bot settings saved.'));
     }
 
     /** Live preview on the Bot page: the real bot answers, but nothing is logged in the insights. */
@@ -143,7 +143,7 @@ class ChatBotController extends Controller implements HasMiddleware
             ->when(! $request->filled('faq_id'), fn ($q) => $q->where('type', 'unanswered')->where('query', (string) $request->input('query')))
             ->delete();
 
-        return back()->with('success', 'Cleared.');
+        return back()->with('success', __('Cleared.'));
     }
 
     /** @return array<string, mixed> */
@@ -162,14 +162,14 @@ class ChatBotController extends Controller implements HasMiddleware
             'secret' => ['nullable', 'string', 'max:200'],
             'action' => ['nullable', 'required_if:type,action', Rule::in(array_keys(ChatBot::actions()))],
             'is_active' => ['boolean'],
-        ], ['url.regex' => 'Use a full https:// link, a /page on this site, mailto: or tel:.']);
+        ], ['url.regex' => __('Use a full https:// link, a /page on this site, mailto: or tel:.')]);
 
         if ($data['type'] === 'webhook' && ! str_starts_with(strtolower((string) $data['url']), 'https://') && ! app()->isLocal()) {
-            throw ValidationException::withMessages(['url' => 'Webhooks must use https://.']);
+            throw ValidationException::withMessages(['url' => __('Webhooks must use https://.')]);
         }
 
         $parent = isset($data['parent_id']) ? ChatBotNode::query()->find($data['parent_id']) : null;
-        abort_if($parent && $node && ($parent->id === $node->id || $this->isDescendant($parent, $node)), 422, 'A button cannot sit inside itself.');
+        abort_if($parent && $node && ($parent->id === $node->id || $this->isDescendant($parent, $node)), 422, __('A button cannot sit inside itself.'));
 
         $config = match ($data['type']) {
             'link' => ['url' => $data['url'], 'button' => $data['button'] ?? null],

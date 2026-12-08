@@ -4,16 +4,16 @@
         <thead>
             <tr>
                 <x-admin.datatable.check-all :table="$table" />
-                <x-admin.datatable.th :table="$table" sort="title">Post</x-admin.datatable.th>
-                <th>Author</th>
-                <th>Category</th>
-                <th>Tags</th>
+                <x-admin.datatable.th :table="$table" sort="title">{{ __('Post') }}</x-admin.datatable.th>
+                <th>{{ __('Author') }}</th>
+                <th>{{ __('Category') }}</th>
+                <th>{{ __('Tags') }}</th>
                 @if (\App\Core\Localization\Locales::translatable())
-                    <th>Languages</th>
+                    <th>{{ __('Languages') }}</th>
                 @endif
-                <x-admin.datatable.th :table="$table" sort="status">Status</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="published_at">Date</x-admin.datatable.th>
-                <th class="text-end">Actions</th>
+                <x-admin.datatable.th :table="$table" sort="status">{{ __('Status') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="published_at">{{ __('Date') }}</x-admin.datatable.th>
+                <th class="text-end">{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -33,10 +33,11 @@
                             </span>
                             <div class="d-flex flex-column">
                                 <span class="fw-semibold">{{ $post->title }} @if ($post->is_featured)
-                                        <i class="bi bi-star-fill text-warning small" title="Featured"></i>
+                                        <i class="bi bi-star-fill text-warning small" title="{{ __('Featured') }}"></i>
                                     @endif
                                 </span>
-                                <small class="text-secondary code">/blog/{{ $post->slug }}</small>
+                                <small
+                                    class="text-secondary code">{{ __('/blog/:slug', ['slug' => $post->slug]) }}</small>
                             </div>
                         </div>
                     </td>
@@ -65,13 +66,13 @@
                             @endcan
                         @else
                             <a href="{{ route('blog.show', $post) }}" target="_blank" rel="noopener"
-                                class="btn btn-sm btn-icon btn-outline-secondary" aria-label="View on website"
-                                data-bs-toggle="tooltip" title="{{ $post->isLive() ? 'View' : 'Preview' }}"><i
-                                    class="bi bi-eye"></i></a>
+                                class="btn btn-sm btn-icon btn-outline-secondary"
+                                aria-label="{{ __('View on website') }}" data-bs-toggle="tooltip"
+                                title="{{ $post->isLive() ? 'View' : 'Preview' }}"><i class="bi bi-eye"></i></a>
                             @can('blog.edit')
                                 <a href="{{ route('admin.blog.posts.edit', $post) }}"
-                                    class="btn btn-sm btn-icon btn-outline-secondary" aria-label="Edit"
-                                    data-bs-toggle="tooltip" title="Edit"><i class="bi bi-pencil"></i></a>
+                                    class="btn btn-sm btn-icon btn-outline-secondary" aria-label="{{ __('Edit') }}"
+                                    data-bs-toggle="tooltip" title="{{ __('Edit') }}"><i class="bi bi-pencil"></i></a>
                             @endcan
                             @can('blog.delete')
                                 <x-admin.delete-button :action="route('admin.blog.posts.destroy', $post)" :confirm="'Delete “' . $post->title . '”?'"

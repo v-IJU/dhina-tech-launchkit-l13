@@ -4,10 +4,11 @@
     <x-admin.page-header title="Tickets" :breadcrumbs="['Main', 'Tickets']">
         @can('integrations.view')
             <a href="{{ route('admin.integrations.index') }}" class="btn btn-outline-secondary"><i class="bi bi-plug me-1"></i>
-                Mailboxes</a>
+                {{ __('Mailboxes') }}</a>
         @endcan
         @can('tickets.manage')
-            <a href="{{ route('admin.tickets.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> New ticket</a>
+            <a href="{{ route('admin.tickets.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>
+                {{ __('New ticket') }}</a>
         @endcan
     </x-admin.page-header>
 
@@ -34,10 +35,11 @@
                 @else
                     <div class="m-auto text-center text-secondary p-5">
                         <i class="bi bi-ticket-detailed fs-1 d-block mb-2 opacity-50"></i>
-                        Select a ticket to read and reply.
+                        {{ __('Select a ticket to read and reply.') }}
                         @if (\App\Modules\Integrations\Models\Integration::query()->count() === 0)
-                            <div class="mt-3 small">No mailbox connected yet. @can('integrations.manage')
-                                    <a href="{{ route('admin.integrations.index') }}">Connect Gmail, Outlook or IMAP</a>
+                            <div class="mt-3 small">{{ __('No mailbox connected yet.') }} @can('integrations.manage')
+                                    <a
+                                        href="{{ route('admin.integrations.index') }}">{{ __('Connect Gmail, Outlook or IMAP') }}</a>
                                 @endcan
                             </div>
                         @endif

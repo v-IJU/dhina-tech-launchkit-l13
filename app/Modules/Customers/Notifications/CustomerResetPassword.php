@@ -36,18 +36,18 @@ class CustomerResetPassword extends Notification implements ShouldQueue
 
         if ($this->newAccount) {
             return (new MailMessage)
-                ->subject("Your {$site} account is ready")
-                ->greeting("Hello {$notifiable->name},")
-                ->line("An account has been created for you at {$site}.")
-                ->action('Set your password', $url)
+                ->subject(__('Your :site account is ready', ['site' => $site]))
+                ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
+                ->line(__('An account has been created for you at :site.', ['site' => $site]))
+                ->action(__('Set your password'), $url)
                 ->line('This link expires in '.config('auth.passwords.customers.expire').' minutes. After that, use "Forgot password" on the sign-in page.');
         }
 
         return (new MailMessage)
-            ->subject('Reset your password')
-            ->line('We received a request to reset the password for your account.')
-            ->action('Reset password', $url)
+            ->subject(__('Reset your password'))
+            ->line(__('We received a request to reset the password for your account.'))
+            ->action(__('Reset password'), $url)
             ->line('This link expires in '.config('auth.passwords.customers.expire').' minutes.')
-            ->line('If you did not ask for this, no action is needed.');
+            ->line(__('If you did not ask for this, no action is needed.'));
     }
 }

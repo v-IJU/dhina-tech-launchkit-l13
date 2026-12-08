@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Users\Controllers\Admin;
 
+use App\Core\Localization\AdminLocales;
 use App\Core\Security\UserAgent;
 use App\Http\Controllers\Controller;
 use App\Models\LoginEvent;
@@ -55,9 +56,9 @@ class ProfileController extends Controller
         $emailChanged = strtolower(trim((string) $request->input('email'))) !== strtolower((string) $user->email);
 
         // A new email is a new way to reset the password: prove it's you (not a borrowed browser, not "Sign in as").
-        abort_if($emailChanged && $request->session()->has('impersonator_id'), 403, 'You cannot change the email of someone you are signed in as.');
+        abort_if($emailChanged && $request->session()->has('impersonator_id'), 403, __('You cannot change the email of someone you are signed in as.'));
         $request->validate(['current_password' => [Rule::requiredIf($emailChanged), 'nullable', 'current_password']],
-            ['current_password.required' => 'Type your current password to change your email.']);
+            ['current_password.required' => __('Type your current password to change your email.')]);
 
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:100'],
@@ -67,6 +68,7 @@ class ProfileController extends Controller
             'job_title' => ['nullable', 'string', 'max:100'],
             'bio' => ['nullable', 'string', 'max:300'],
             'avatar' => ['nullable', 'image', 'max:2048'],
+            'locale' => ['nullable', Rule::in(AdminLocales::enabled())],
         ]);
 
         $data['name'] = $data['first_name'].' '.$data['last_name'];
@@ -81,7 +83,7 @@ class ProfileController extends Controller
 
         $user->update($data);
 
-        return back()->with('success', 'Profile updated.');
+        return back()->with('success', __('Profile updated.'));
     }
 
     public function logoutOtherSessions(Request $request): RedirectResponse
@@ -94,7 +96,7 @@ class ProfileController extends Controller
             DB::table('sessions')->where('user_id', $request->user()->id)->where('id', '!=', $request->session()->getId())->delete();
         }
 
-        return back()->with('success', 'Signed out of all other sessions.');
+        return back()->with('success', __('Signed out of all other sessions.'));
     }
 
     /**
@@ -103,7 +105,7 @@ class ProfileController extends Controller
     public function createToken(Request $request): RedirectResponse
     {
         $user = $request->user();
-        abort_if($request->session()->has('impersonator_id'), 403, 'Tokens can only be created from your own account.');
+        abort_if($request->session()->has('impersonator_id'), 403, __('Tokens can only be created from your own account.'));
         $aiAllowed = module_enabled('ai') && $user->can('ai.mcp');
 
         $data = $request->validate([
@@ -115,7 +117,7 @@ class ProfileController extends Controller
         $forAi = ($data['token_for'] ?? 'api') === 'mcp';
 
         if (! $forAi) {
-            abort_unless(setting('api_enabled', true), 403, 'The API is turned off.');
+            abort_unless(setting('api_enabled', true), 403, __('The API is turned off.'));
         }
 
         // API tokens: ["*"] or ["read"]. AI client tokens: ["mcp","write"] or ["mcp","read"], only valid on /mcp.
@@ -143,7 +145,7 @@ class ProfileController extends Controller
     {
         $request->user()->tokens()->whereKey($token)->delete();
 
-        return redirect()->route('admin.profile.edit', ['tab' => 'security'])->with('success', 'Token revoked.');
+        return redirect()->route('admin.profile.edit', ['tab' => 'security'])->with('success', __('Token revoked.'));
     }
 
     /**

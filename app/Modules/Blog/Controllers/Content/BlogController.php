@@ -71,7 +71,7 @@ class BlogController extends Controller
 
             return $post->localized()->toContent(full: true) + ['related' => $related->map(fn (Post $p) => $p->localized()->toContent())->all()];
         });
-        abort_if($data === null, 404, 'Post not found.');
+        abort_if($data === null, 404, __('Post not found.'));
 
         return response()->json(['data' => $data]);
     }

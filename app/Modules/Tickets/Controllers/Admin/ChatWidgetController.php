@@ -55,7 +55,7 @@ class ChatWidgetController extends Controller implements HasMiddleware
             'chat_widget_reply_time' => $data['chat_widget_reply_time'] ?? null,
         ]);
 
-        return back()->with('success', $request->boolean('chat_widget_enabled') ? 'Website chat is on: the chat bubble now shows on your website.' : 'Website chat settings saved (the bubble is off).');
+        return back()->with('success', $request->boolean('chat_widget_enabled') ? __('Website chat is on: the chat bubble now shows on your website.') : __('Website chat settings saved (the bubble is off).'));
     }
 
     /** For the card: mailboxes the chat can send emails from. */

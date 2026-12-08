@@ -57,7 +57,7 @@ final class PlanLimits
         $label = strtolower(Plan::LIMITS[$key] ?? $key);
 
         throw ValidationException::withMessages([
-            'email' => "Your plan allows {$limit} {$label}. Upgrade under Billing to add more.",
+            'email' => __('Your plan allows :limit :label. Upgrade under Billing to add more.', ['limit' => $limit, 'label' => $label]),
         ]);
     }
 

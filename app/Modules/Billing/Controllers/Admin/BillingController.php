@@ -85,8 +85,8 @@ class BillingController extends Controller implements HasMiddleware
     public function returned(Request $request): RedirectResponse
     {
         return $request->query('status') === 'success'
-            ? redirect()->route('admin.billing.index')->with('success', 'Thank you! Your payment is being confirmed; this page updates within a minute.')
-            : redirect()->route('admin.billing.plans')->with('error', 'Payment was not completed. Nothing was charged.');
+            ? redirect()->route('admin.billing.index')->with('success', __('Thank you! Your payment is being confirmed; this page updates within a minute.'))
+            : redirect()->route('admin.billing.plans')->with('error', __('Payment was not completed. Nothing was charged.'));
     }
 
     public function cancel(SubscriptionService $service): RedirectResponse

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-bs-theme="light">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+    dir="{{ \App\Core\Localization\Locales::dir(app()->getLocale()) }}" data-bs-theme="light">
 
 <head>
     <meta charset="utf-8">
@@ -28,9 +29,10 @@
                 <span class="text-white fw-bold fs-6">{{ setting('site_name', config('app.name')) }}</span>
             </div>
             <div class="mt-auto">
-                <h1>Manage your website and team in one place.</h1>
-                <p class="fs-6 mb-0" style="color: #a9b3c4; max-width: 460px">Publish content, control who can do what,
-                    and add new modules whenever the business needs them.</p>
+                <h1>{{ __('Manage your website and team in one place.') }}</h1>
+                <p class="fs-6 mb-0" style="color: #a9b3c4; max-width: 460px">
+                    {{ __('Publish content, control who can do what, and add new modules whenever the business needs them.') }}
+                </p>
             </div>
             <div class="d-flex flex-column gap-3">
                 @foreach ([['bi-shield-check', 'Role-based access', 'Every menu and button follows the role’s permissions.'], ['bi-window', 'Website CMS', 'Pages, blog, sliders, services and enquiries.'], ['bi-box-seam', 'Modules on demand', 'One command creates a full CRUD module.']] as [$icon, $title, $text])

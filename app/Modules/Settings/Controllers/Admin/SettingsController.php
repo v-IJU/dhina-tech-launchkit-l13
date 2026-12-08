@@ -63,7 +63,7 @@ class SettingsController extends Controller implements HasMiddleware
 
         activity('settings')->event('updated')->withProperties(['keys' => array_keys($data)])->log("Updated {$definition['label']} settings");
 
-        return redirect()->route('admin.settings.edit', ['tab' => $tab])->with('success', "{$definition['label']} settings saved.");
+        return redirect()->route('admin.settings.edit', ['tab' => $tab])->with('success', __(':definition settings saved.', ['definition' => $definition['label']]));
     }
 
     public function testMail(Request $request): RedirectResponse
@@ -72,12 +72,12 @@ class SettingsController extends Controller implements HasMiddleware
 
         try {
             Mail::raw('This is a test email from '.setting('site_name', config('app.name')).'. Your mail settings work.', function ($m) use ($to) {
-                $m->to($to)->subject('Test email');
+                $m->to($to)->subject(__('Test email'));
             });
         } catch (Throwable $e) {
             return back()->with('error', 'Sending failed: '.$e->getMessage());
         }
 
-        return back()->with('success', "Test email sent to {$to}.");
+        return back()->with('success', __('Test email sent to :to.', ['to' => $to]));
     }
 }

@@ -56,7 +56,7 @@ class ModuleController extends Controller implements HasMiddleware
         ]);
 
         if (! app()->isLocal()) {
-            return back()->with('error', 'For safety, modules can only be generated when APP_ENV=local. Run the command on your machine and deploy.');
+            return back()->with('error', __('For safety, modules can only be generated when APP_ENV=local. Run the command on your machine and deploy.'));
         }
 
         $exit = Artisan::call('make:module', [
@@ -78,7 +78,7 @@ class ModuleController extends Controller implements HasMiddleware
         app(MenuService::class)->flush();
 
         return redirect()->route('admin.modules.index')
-            ->with('success', 'Module generated, migrated and added to the sidebar.')
+            ->with('success', __('Module generated, migrated and added to the sidebar.'))
             ->with('generator_output', preg_replace('/\e\[[\d;]*m/', '', $output));
     }
 
@@ -102,6 +102,6 @@ class ModuleController extends Controller implements HasMiddleware
     {
         Artisan::call('module:sync');
 
-        return back()->with('success', trim(preg_replace('/\e\[[\d;]*m/', '', Artisan::output())) ?: 'Synced.');
+        return back()->with('success', trim(preg_replace('/\e\[[\d;]*m/', '', Artisan::output())) ?: __('Synced.'));
     }
 }

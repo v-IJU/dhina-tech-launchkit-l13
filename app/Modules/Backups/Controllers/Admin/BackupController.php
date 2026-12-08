@@ -73,7 +73,7 @@ class BackupController extends Controller implements HasMiddleware
     {
         RunBackup::dispatch($request->input('type') === 'db');
 
-        return back()->with('success', 'Backup started on the queue. You will get a notification when it finishes.');
+        return back()->with('success', __('Backup started on the queue. You will get a notification when it finishes.'));
     }
 
     public function download(Request $request): StreamedResponse
@@ -87,7 +87,7 @@ class BackupController extends Controller implements HasMiddleware
     {
         $this->disk()->delete($this->validPath($request));
 
-        return back()->with('success', 'Backup deleted.');
+        return back()->with('success', __('Backup deleted.'));
     }
 
     public function tool(string $tool): RedirectResponse
@@ -102,7 +102,7 @@ class BackupController extends Controller implements HasMiddleware
 
         activity('system')->event('updated')->log("Ran {$command}");
 
-        return back()->with('success', "{$label} — done.");
+        return back()->with('success', __(':label — done.', ['label' => $label]));
     }
 
     private function disk(): Filesystem

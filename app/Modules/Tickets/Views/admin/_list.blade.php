@@ -13,7 +13,7 @@
             </div>
             <div @class(['small text-truncate', 'fw-semibold' => $ticket->is_unread])>
                 @if ($ticket->is_unread)
-                    <span class="badge bg-primary rounded-pill me-1" style="font-size: .6rem">NEW</span>
+                    <span class="badge bg-primary rounded-pill me-1" style="font-size: .6rem">{{ __('NEW') }}</span>
                 @endif
                 {{ $ticket->subject }}
             </div>
@@ -21,8 +21,8 @@
                 <span class="text-secondary"><i class="bi {{ $ticket->channelIcon() }}"
                         title="{{ $ticket->channelLabel() }}"></i> {{ $ticket->reference() }}</span>
                 @if ($ticket->visitorOnline())
-                    <span class="badge badge-soft-success" title="Visitor is in the chat now"><i
-                            class="bi bi-circle-fill" style="font-size: .45rem"></i> Live</span>
+                    <span class="badge badge-soft-success" title="{{ __('Visitor is in the chat now') }}"><i
+                            class="bi bi-circle-fill" style="font-size: .45rem"></i> {{ __('Live') }}</span>
                 @endif
                 <span
                     class="badge badge-soft-{{ $ticket->statusColor() }}">{{ \App\Modules\Tickets\Models\Ticket::STATUSES[$ticket->status] ?? $ticket->status }}</span>
@@ -31,7 +31,7 @@
                         class="badge badge-soft-{{ $ticket->priorityColor() }}">{{ ucfirst($ticket->priority) }}</span>
                 @endif
                 <span
-                    class="ms-auto text-secondary text-truncate">{{ $ticket->assignee?->name ?? 'Unassigned' }}</span>
+                    class="ms-auto text-secondary text-truncate">{{ $ticket->assignee?->name ?? __('Unassigned') }}</span>
             </div>
         </a>
     @empty

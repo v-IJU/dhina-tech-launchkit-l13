@@ -106,17 +106,17 @@ class UserController extends Controller implements HasMiddleware
         }
         $user->syncRoles([$request->validated('role')]);
 
-        return redirect()->route('admin.users.index')->with('success', "User {$user->name} updated.");
+        return redirect()->route('admin.users.index')->with('success', __('User :name updated.', ['name' => $user->name]));
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
         $this->guardSuperAdmin($user);
-        abort_if($user->is($request->user()), 422, 'You cannot delete your own account.');
+        abort_if($user->is($request->user()), 422, __('You cannot delete your own account.'));
 
         $user->delete();
 
-        return back()->with('success', "User {$user->name} moved to the trash.");
+        return back()->with('success', __('User :name moved to the trash.', ['name' => $user->name]));
     }
 
     public function restore(User $user): RedirectResponse
@@ -124,7 +124,7 @@ class UserController extends Controller implements HasMiddleware
         $this->guardSuperAdmin($user);
         $user->restore();
 
-        return back()->with('success', "User {$user->name} restored.");
+        return back()->with('success', __('User :name restored.', ['name' => $user->name]));
     }
 
     public function forceDelete(User $user): RedirectResponse
@@ -136,7 +136,7 @@ class UserController extends Controller implements HasMiddleware
         $user->tokens()->delete();
         $user->forceDelete();
 
-        return back()->with('success', "User {$user->name} deleted forever.");
+        return back()->with('success', __('User :name deleted forever.', ['name' => $user->name]));
     }
 
     /**
@@ -218,8 +218,8 @@ class UserController extends Controller implements HasMiddleware
         /** @var User $me */
         $me = auth()->user();
         abort_unless($me->canManage($user), 403, $user->isSuperAdmin()
-            ? 'Only a super admin can change this account.'
-            : 'This account has permissions you don\'t have, so you can\'t change it.');
+            ? __('Only a super admin can change this account.')
+            : __('This account has permissions you don\'t have, so you can\'t change it.'));
     }
 
     /*

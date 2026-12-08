@@ -44,7 +44,7 @@ class InboxController extends Controller implements HasMiddleware
     {
         $message->update(['read_at' => null]);
 
-        return redirect()->route('admin.inbox.index')->with('success', 'Marked as unread.');
+        return redirect()->route('admin.inbox.index')->with('success', __('Marked as unread.'));
     }
 
     public function star(ContactMessage $message): RedirectResponse
@@ -65,14 +65,14 @@ class InboxController extends Controller implements HasMiddleware
 
         activity('inbox')->performedOn($message)->event('updated')->log("Replied to {$message->name}");
 
-        return back()->with('success', "Reply queued to {$message->email}.");
+        return back()->with('success', __('Reply queued to :email.', ['email' => $message->email]));
     }
 
     public function destroy(ContactMessage $message): RedirectResponse
     {
         $message->delete();
 
-        return redirect()->route('admin.inbox.index')->with('success', 'Message deleted.');
+        return redirect()->route('admin.inbox.index')->with('success', __('Message deleted.'));
     }
 
     /**

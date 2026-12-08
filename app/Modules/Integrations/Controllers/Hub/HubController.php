@@ -103,7 +103,7 @@ class HubController extends Controller
     {
         abort_unless(config('integrations.hub_server'), 404);
         $install = HubInstall::query()->where('install_id', (string) $request->header('X-Hub-Install'))->where('is_active', true)->first();
-        abort_if(! $install || $install->install_id === HubInstall::LOCAL || ! Signer::verifyRequest($request, $install->secret), 401, 'Invalid signature.');
+        abort_if(! $install || $install->install_id === HubInstall::LOCAL || ! Signer::verifyRequest($request, $install->secret), 401, __('Invalid signature.'));
         $install->forceFill(['last_seen_at' => now()])->saveQuietly();
 
         return $install;
@@ -114,7 +114,7 @@ class HubController extends Controller
         $install = $this->install($request);
         $connection = HubConnection::query()->where('hub_install_id', $install->id)->find((string) $request->json('connection'));
         if ($connection === null) {
-            abort(404, 'Connection not found. Please reconnect.');
+            abort(404, __('Connection not found. Please reconnect.'));
         }
 
         return $connection;

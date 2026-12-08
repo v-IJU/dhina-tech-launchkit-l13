@@ -9,7 +9,7 @@
                 id="uploadForm">
                 @csrf
                 <label class="btn btn-primary mb-0">
-                    <i class="bi bi-cloud-upload me-1"></i> Upload files
+                    <i class="bi bi-cloud-upload me-1"></i> {{ __('Upload files') }}
                     <input type="file" name="files[]" multiple class="d-none" data-autosubmit
                         accept=".{{ str_replace(',', ',.', \App\Modules\Media\Controllers\Admin\MediaController::MIMES) }}">
                 </label>
@@ -90,42 +90,41 @@
                         @endif
                     </div>
                     <dl class="row small mb-3">
-                        <dt class="col-5 text-secondary fw-normal">Type</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Type') }}</dt>
                         <dd class="col-7">{{ $media?->mime_type }}</dd>
-                        <dt class="col-5 text-secondary fw-normal">Size</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Size') }}</dt>
                         <dd class="col-7">{{ $media?->human_readable_size }}</dd>
-                        <dt class="col-5 text-secondary fw-normal">Uploaded</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('Uploaded') }}</dt>
                         <dd class="col-7">{{ $selected->created_at->format('d M Y') }}</dd>
-                        <dt class="col-5 text-secondary fw-normal">By</dt>
+                        <dt class="col-5 text-secondary fw-normal">{{ __('By') }}</dt>
                         <dd class="col-7">{{ $selected->uploader?->name ?? '—' }}</dd>
                     </dl>
-                    <label class="form-label" for="fileUrl">File URL</label>
+                    <label class="form-label" for="fileUrl">{{ __('File URL') }}</label>
                     <div class="input-group mb-3">
                         <input id="fileUrl" class="form-control form-control-sm code" value="{{ $selected->url() }}"
                             readonly>
                         <button type="button" class="btn btn-outline-secondary btn-sm" data-copy="{{ $selected->url() }}"
-                            aria-label="Copy URL"><i class="bi bi-clipboard"></i></button>
+                            aria-label="{{ __('Copy URL') }}"><i class="bi bi-clipboard"></i></button>
                     </div>
                     @can('media.edit')
                         <form method="POST" action="{{ route('admin.media.update', $selected) }}"
                             class="d-flex flex-column gap-2">
                             @csrf @method('PUT')
                             <x-admin.form.input name="title" label="Title" :value="$selected->title" required />
-                            <x-admin.form.input name="alt" label="Alt text" :value="$selected->alt"
-                                placeholder="Describe the image for screen readers" />
-                            <button class="btn btn-primary btn-sm">Save details</button>
+                            <x-admin.form.input name="alt" label="Alt text" :value="$selected->alt" :placeholder="__('Describe the image for screen readers')" />
+                            <button class="btn btn-primary btn-sm">{{ __('Save details') }}</button>
                         </form>
                     @endcan
                     <div class="d-flex gap-2 mt-3">
                         <a href="{{ $selected->url() }}" target="_blank" rel="noopener"
-                            class="btn btn-sm btn-outline-secondary flex-fill">Open</a>
+                            class="btn btn-sm btn-outline-secondary flex-fill">{{ __('Open') }}</a>
                         @can('media.delete')
                             <x-admin.delete-button :action="route('admin.media.destroy', $selected)" confirm="Delete this file?"
                                 body="Pages and posts using it will show a broken image." label="Delete" button="Delete file" />
                         @endcan
                     </div>
                 @else
-                    <div class="text-secondary text-center py-4">Select a file to see its details.</div>
+                    <div class="text-secondary text-center py-4">{{ __('Select a file to see its details.') }}</div>
                 @endif
             </x-admin.card>
         </div>

@@ -2,7 +2,7 @@
 <div class="list-group-item py-2" data-id="{{ $item->id }}" @style(['opacity: .55' => !$item->is_active])>
     <div class="d-flex align-items-center gap-2">
         @can('menus.edit')
-            <i class="bi bi-grip-vertical drag-handle" title="Drag to reorder"></i>
+            <i class="bi bi-grip-vertical drag-handle" title="{{ __('Drag to reorder') }}"></i>
         @endcan
         @if ($item->icon)
             <i class="bi {{ $item->icon }} text-secondary"></i>
@@ -15,18 +15,18 @@
                     · {{ $item->permission }}
                 @endif
                 @if ($item->children->isNotEmpty())
-                    · {{ $item->children->count() }} sub-items
+                    {{ __('· :children sub-items', ['children' => $item->children->count()]) }}
                 @endif
             </small>
         </div>
         @can('menus.edit')
             <button class="btn btn-sm btn-icon btn-outline-secondary" type="button" data-bs-toggle="collapse"
-                data-bs-target="#edit-{{ $item->id }}" aria-label="Edit {{ $item->label }}"><i
-                    class="bi bi-pencil"></i></button>
+                data-bs-target="#edit-{{ $item->id }}"
+                aria-label="{{ __('Edit :label', ['label' => $item->label]) }}"><i class="bi bi-pencil"></i></button>
             <form method="POST" action="{{ route('admin.menus.toggle', $item) }}">
                 @csrf @method('PATCH')
                 <button
-                    class="badge border-0 {{ $item->is_active ? 'badge-soft-success' : 'badge-soft-secondary' }}">{{ $item->is_active ? 'Visible' : 'Hidden' }}</button>
+                    class="badge border-0 {{ $item->is_active ? 'badge-soft-success' : 'badge-soft-secondary' }}">{{ $item->is_active ? __('Visible') : __('Hidden') }}</button>
             </form>
         @endcan
         @if ($item->location !== 'admin')
@@ -56,7 +56,7 @@
                             :id="'label-' . $locale . '-' . $item->id" :placeholder="$item->label" />
                     @endforeach
                 @endif
-                <div class="col-md-2"><button class="btn btn-primary w-100">Save</button></div>
+                <div class="col-md-2"><button class="btn btn-primary w-100">{{ __('Save') }}</button></div>
             </div>
         </form>
     @endcan

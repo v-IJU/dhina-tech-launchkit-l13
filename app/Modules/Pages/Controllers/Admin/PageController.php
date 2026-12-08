@@ -73,7 +73,7 @@ class PageController extends Controller implements HasMiddleware
         $page = Page::query()->create($this->validated($request));
         $this->afterSave($page);
 
-        return redirect()->route('admin.pages.edit', $page)->with('success', 'Page created.');
+        return redirect()->route('admin.pages.edit', $page)->with('success', __('Page created.'));
     }
 
     public function edit(Page $page): View
@@ -100,7 +100,7 @@ class PageController extends Controller implements HasMiddleware
     public function destroy(Page $page): RedirectResponse
     {
         if ($page->is_home) {
-            return back()->with('error', 'Choose another home page before deleting this one.');
+            return back()->with('error', __('Choose another home page before deleting this one.'));
         }
 
         $links = $page->isTranslation() ? 0 : $this->menuLinks($page->slug)->count();
@@ -130,7 +130,7 @@ class PageController extends Controller implements HasMiddleware
         $copy = $page->replicate(['is_home']);
         $copy->fill(['title' => $page->title.' (copy)', 'slug' => $this->uniqueSlug($page->slug.'-copy'), 'status' => 'draft', 'is_home' => false])->save();
 
-        return redirect()->route('admin.pages.edit', $copy)->with('success', 'Page duplicated as a draft.');
+        return redirect()->route('admin.pages.edit', $copy)->with('success', __('Page duplicated as a draft.'));
     }
 
     /**
@@ -152,14 +152,14 @@ class PageController extends Controller implements HasMiddleware
             'blocks' => ['nullable', 'array', 'max:40'],
             'blocks.*.type' => ['required', Rule::in(array_keys(BlockRegistry::all()))],
             'blocks.*.data' => ['nullable', 'array'],
-        ], ['slug.not_in' => 'This URL is reserved. Pick another one.']);
+        ], ['slug.not_in' => __('This URL is reserved. Pick another one.')]);
 
         if ($this->slugTaken($data['slug'])) {
-            throw ValidationException::withMessages(['slug' => "/{$data['slug']} is already used by another part of the website. Pick another URL."]);
+            throw ValidationException::withMessages(['slug' => __('/:data is already used by another part of the website. Pick another URL.', ['data' => $data['slug']])]);
         }
         $isHome = $page?->isTranslation() ? false : ($request->boolean('is_home') || ($page?->is_home && ! $request->has('is_home')));
         if ($isHome && $data['status'] !== 'published') {
-            throw ValidationException::withMessages(['status' => 'The home page must stay published, or every visitor gets "page not found" on /. Choose another home page first.']);
+            throw ValidationException::withMessages(['status' => __('The home page must stay published, or every visitor gets "page not found" on /. Choose another home page first.')]);
         }
 
         $data['blocks'] = $this->cleanBlocks($data['blocks'] ?? []);

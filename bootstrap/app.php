@@ -11,6 +11,7 @@ use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\HeadlessRedirect;
 use App\Http\Middleware\IdentifyTenant;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetUserLocale;
 use App\Http\Middleware\SetWebsiteLocale;
 use App\Http\Middleware\StagingLock;
 use App\Http\Middleware\ThrottleRequestsUnlessLoadTest;
@@ -54,8 +55,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->preventRequestForgery(except: ['billing/webhooks/*'], originOnly: false, allowSameSite: false);
 
         // SaaS mode: pick the tenant from the host before sessions start (no-op in single-business mode).
-        $middleware->web(prepend: [StagingLock::class, IdentifyTenant::class], append: [SecurityHeaders::class]);
-        $middleware->api(prepend: [IdentifyTenant::class, ForceJsonResponse::class]);
+        $middleware->web(prepend: [StagingLock::class, IdentifyTenant::class], append: [SecurityHeaders::class, SetUserLocale::class]);
+        $middleware->api(prepend: [IdentifyTenant::class, ForceJsonResponse::class], append: [SetUserLocale::class]);
 
         $middleware->alias([
             // Same as Laravel's, but load-test requests (X-Load-Test-Key, staging only) skip it.

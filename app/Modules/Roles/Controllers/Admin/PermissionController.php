@@ -71,25 +71,25 @@ class PermissionController extends Controller implements HasMiddleware
         $name = $data['resource'].'.'.Str::slug($data['action']);
 
         if (Permission::query()->where('name', $name)->exists()) {
-            return back()->withErrors(['action' => 'This permission already exists.'])->withInput();
+            return back()->withErrors(['action' => __('This permission already exists.')])->withInput();
         }
 
         Permission::create(['name' => $name, 'guard_name' => 'web']);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        return back()->with('success', "Permission {$name} created. Tick it on a role to grant it. Check it in code with @can('{$name}').");
+        return back()->with('success', __('Permission :name created. Tick it on a role to grant it. Check it in code with @can(\':name2\').', ['name' => $name, 'name2' => $name]));
     }
 
     public function destroy(Permission $permission): RedirectResponse
     {
         if ($this->catalog->declaredAnywhere($permission->name)) {
-            return back()->with('error', 'This permission comes from a module.json file. Remove it there instead.');
+            return back()->with('error', __('This permission comes from a module.json file. Remove it there instead.'));
         }
 
         $permission->delete();
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         app(MenuService::class)->flush();
 
-        return back()->with('success', "Permission {$permission->name} removed from every role.");
+        return back()->with('success', __('Permission :name removed from every role.', ['name' => $permission->name]));
     }
 }

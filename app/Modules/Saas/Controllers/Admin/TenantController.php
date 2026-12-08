@@ -153,7 +153,7 @@ class TenantController extends Controller implements HasMiddleware
         $tenant->limit_overrides = array_filter($data['limit_overrides'] ?? [], fn ($v) => $v !== null && $v !== '');
         $tenant->save();
 
-        return redirect()->route('admin.saas.tenants.show', $tenant)->with('success', "{$tenant->name} updated.");
+        return redirect()->route('admin.saas.tenants.show', $tenant)->with('success', __(':name updated.', ['name' => $tenant->name]));
     }
 
     public function toggleSuspend(Tenant $tenant, SubscriptionService $service): RedirectResponse
@@ -161,12 +161,12 @@ class TenantController extends Controller implements HasMiddleware
         if ($tenant->isBlocked()) {
             $service->reactivate($tenant);
 
-            return back()->with('success', "{$tenant->name} is active again.");
+            return back()->with('success', __(':name is active again.', ['name' => $tenant->name]));
         }
 
         $service->suspend($tenant, 'Suspended by staff.');
 
-        return back()->with('success', "{$tenant->name} is suspended. Only sign-in and Billing work for them.");
+        return back()->with('success', __(':name is suspended. Only sign-in and Billing work for them.', ['name' => $tenant->name]));
     }
 
     public function extendTrial(Request $request, Tenant $tenant): RedirectResponse
@@ -175,7 +175,7 @@ class TenantController extends Controller implements HasMiddleware
         $from = $tenant->trial_ends_at?->isFuture() ? $tenant->trial_ends_at : now();
         $tenant->forceFill(['status' => 'trial', 'trial_ends_at' => $from->copy()->addDays($days), 'suspended_at' => null])->save();
 
-        return back()->with('success', "Trial extended to {$tenant->trial_ends_at?->format('d M Y')}.");
+        return back()->with('success', __('Trial extended to :trial_ends_at.', ['trial_ends_at' => $tenant->trial_ends_at?->format('d M Y')]));
     }
 
     /**
@@ -184,7 +184,7 @@ class TenantController extends Controller implements HasMiddleware
     public function impersonate(Tenant $tenant): RedirectResponse
     {
         $ownerId = $tenant->run(fn () => User::query()->role(config('starter.super_admin_role'))->oldest('id')->value('id'));
-        abort_unless($ownerId, 404, 'This tenant has no owner account.');
+        abort_unless($ownerId, 404, __('This tenant has no owner account.'));
 
         $token = ImpersonationToken::query()->create([
             'tenant_id' => $tenant->getTenantKey(),
@@ -212,17 +212,17 @@ class TenantController extends Controller implements HasMiddleware
     public function removeDomain(Tenant $tenant, Domain $domain): RedirectResponse
     {
         abort_unless($domain->tenant_id === $tenant->id, 404);
-        abort_if($tenant->domains()->count() === 1, 422, 'A tenant needs at least one domain.');
+        abort_if($tenant->domains()->count() === 1, 422, __('A tenant needs at least one domain.'));
         $domain->delete();
 
-        return back()->with('success', 'Domain removed.');
+        return back()->with('success', __('Domain removed.'));
     }
 
     public function refreshUsage(Tenant $tenant, UsageCollector $collector): RedirectResponse
     {
         $collector->collect($tenant);
 
-        return back()->with('success', 'Usage measured.');
+        return back()->with('success', __('Usage measured.'));
     }
 
     /**
@@ -230,7 +230,7 @@ class TenantController extends Controller implements HasMiddleware
      */
     public function destroy(Request $request, Tenant $tenant): RedirectResponse
     {
-        $request->validate(['confirm' => ['required', Rule::in([$tenant->id])]], ['confirm.in' => 'Type the tenant ID exactly to confirm.']);
+        $request->validate(['confirm' => ['required', Rule::in([$tenant->id])]], ['confirm.in' => __('Type the tenant ID exactly to confirm.')]);
 
         $tenant->subscriptions()->whereIn('status', ['active', 'past_due', 'cancelled'])->get()
             ->each(fn ($s) => rescue(fn () => app(SubscriptionService::class)->cancel($s, false), report: false));
@@ -238,6 +238,6 @@ class TenantController extends Controller implements HasMiddleware
         $tenant->delete();
         activity('saas')->event('deleted')->log("Deleted tenant {$name} and its database");
 
-        return redirect()->route('admin.saas.tenants.index')->with('success', "{$name} and its database were deleted.");
+        return redirect()->route('admin.saas.tenants.index')->with('success', __(':name and its database were deleted.', ['name' => $name]));
     }
 }

@@ -3,13 +3,14 @@
     <table class="table align-middle">
         <thead>
             <tr>
-                <x-admin.datatable.th :table="$table" sort="name">Tenant</x-admin.datatable.th>
-                <th>Domain</th>
-                <th>Plan</th>
-                <x-admin.datatable.th :table="$table" sort="status">Status</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="trial_ends_at">Trial / renews</x-admin.datatable.th>
-                <x-admin.datatable.th :table="$table" sort="created_at">Signed up</x-admin.datatable.th>
-                <th class="text-end">Actions</th>
+                <x-admin.datatable.th :table="$table" sort="name">{{ __('Tenant') }}</x-admin.datatable.th>
+                <th>{{ __('Domain') }}</th>
+                <th>{{ __('Plan') }}</th>
+                <x-admin.datatable.th :table="$table" sort="status">{{ __('Status') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table"
+                    sort="trial_ends_at">{{ __('Trial / renews') }}</x-admin.datatable.th>
+                <x-admin.datatable.th :table="$table" sort="created_at">{{ __('Signed up') }}</x-admin.datatable.th>
+                <th class="text-end">{{ __('Actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -26,9 +27,9 @@
                     <td>@include('saas::admin._status', ['status' => $tenant->status])</td>
                     <td class="text-secondary text-nowrap small">
                         @if ($tenant->status === 'trial')
-                            Trial ends {{ $tenant->trial_ends_at?->format('d M Y') }}
+                            {{ __('Trial ends :trial_ends_at', ['trial_ends_at' => $tenant->trial_ends_at?->format('d M Y')]) }}
                         @elseif ($tenant->currentSubscription?->current_period_end)
-                            {{ $tenant->currentSubscription->cancel_at_period_end ? 'Ends' : 'Renews' }}
+                            {{ $tenant->currentSubscription->cancel_at_period_end ? __('Ends') : __('Renews') }}
                             {{ $tenant->currentSubscription->current_period_end->format('d M Y') }}
                         @else
                             —
@@ -41,13 +42,15 @@
                                 class="d-inline" target="_blank">
                                 @csrf
                                 <button class="btn btn-sm btn-icon btn-outline-secondary"
-                                    aria-label="Open {{ $tenant->name }} as owner" data-bs-toggle="tooltip"
-                                    title="Open as owner"><i class="bi bi-box-arrow-up-right"></i></button>
+                                    aria-label="{{ __('Open :name as owner', ['name' => $tenant->name]) }}"
+                                    data-bs-toggle="tooltip" title="{{ __('Open as owner') }}"><i
+                                        class="bi bi-box-arrow-up-right"></i></button>
                             </form>
                         @endcan
                         <a href="{{ route('admin.saas.tenants.show', $tenant) }}"
-                            class="btn btn-sm btn-icon btn-outline-secondary" aria-label="View {{ $tenant->name }}"
-                            data-bs-toggle="tooltip" title="View"><i class="bi bi-eye"></i></a>
+                            class="btn btn-sm btn-icon btn-outline-secondary"
+                            aria-label="{{ __('View :name', ['name' => $tenant->name]) }}" data-bs-toggle="tooltip"
+                            title="{{ __('View') }}"><i class="bi bi-eye"></i></a>
                     </td>
                 </tr>
             @empty

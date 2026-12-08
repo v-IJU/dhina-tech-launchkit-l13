@@ -41,9 +41,9 @@ class ErrorOccurred extends Notification implements ShouldQueue
             ->line('Environment: '.app()->environment());
 
         if ($this->url) {
-            $mail->action('Open in the error log', $this->url);
+            $mail->action(__('Open in the error log'), $this->url);
         }
 
-        return $mail->line('You get one email per error per hour. Turn this off under Settings > Monitoring.');
+        return $mail->line(__('You get one email per error per hour. Turn this off under Settings > Monitoring.'));
     }
 }

@@ -34,24 +34,24 @@ class TenantBillingNotice extends Notification implements ShouldQueue
         $billing = $this->tenant->url(trim((string) config('starter.admin_path'), '/').'/billing');
         $grace = (int) config('starter.tenancy.grace_days', 7);
 
-        $mail = (new MailMessage)->greeting("Hello {$this->tenant->name},");
+        $mail = (new MailMessage)->greeting(__('Hello :name,', ['name' => $this->tenant->name]));
 
         return match ($this->type) {
-            'trial_ending' => $mail->subject("Your {$site} trial ends in {$this->tenant->trialDaysLeft()} days")
-                ->line("Your free trial ends on {$this->tenant->trial_ends_at?->format('d M Y')}.")
-                ->line('Choose a plan to keep your account and data without interruption.')
-                ->action('Choose a plan', $billing),
-            'trial_ended' => $mail->subject("Your {$site} trial has ended")
-                ->line("Your free trial has ended. Your account keeps working for {$grace} more days.")
-                ->action('Choose a plan', $billing),
-            'payment_failed' => $mail->error()->subject("Payment failed for your {$site} subscription")
-                ->line('We could not collect your latest payment. Please update your payment method.')
-                ->line("Your account keeps working for {$grace} days.")
-                ->action('Open billing', $billing),
-            default => $mail->error()->subject("Your {$site} account is suspended")
-                ->line($this->reason ?? 'Your account has been suspended.')
-                ->line('Your data is safe. Choose a plan to switch everything back on straight away.')
-                ->action('Reactivate', $billing),
+            'trial_ending' => $mail->subject(__('Your :site trial ends in :trial_days_left days', ['site' => $site, 'trial_days_left' => $this->tenant->trialDaysLeft()]))
+                ->line(__('Your free trial ends on :trial_ends_at.', ['trial_ends_at' => $this->tenant->trial_ends_at?->format('d M Y')]))
+                ->line(__('Choose a plan to keep your account and data without interruption.'))
+                ->action(__('Choose a plan'), $billing),
+            'trial_ended' => $mail->subject(__('Your :site trial has ended', ['site' => $site]))
+                ->line(__('Your free trial has ended. Your account keeps working for :grace more days.', ['grace' => $grace]))
+                ->action(__('Choose a plan'), $billing),
+            'payment_failed' => $mail->error()->subject(__('Payment failed for your :site subscription', ['site' => $site]))
+                ->line(__('We could not collect your latest payment. Please update your payment method.'))
+                ->line(__('Your account keeps working for :grace days.', ['grace' => $grace]))
+                ->action(__('Open billing'), $billing),
+            default => $mail->error()->subject(__('Your :site account is suspended', ['site' => $site]))
+                ->line($this->reason ?? __('Your account has been suspended.'))
+                ->line(__('Your data is safe. Choose a plan to switch everything back on straight away.'))
+                ->action(__('Reactivate'), $billing),
         };
     }
 }

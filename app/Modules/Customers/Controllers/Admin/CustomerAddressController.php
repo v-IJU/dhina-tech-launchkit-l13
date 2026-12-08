@@ -36,7 +36,7 @@ class CustomerAddressController extends Controller implements HasMiddleware
     {
         $customer->addresses()->create($request->validate(CustomerAddress::rules()) + ['is_default' => $request->boolean('is_default')]);
 
-        return redirect()->route('admin.customers.show', $customer)->with('success', 'Address added.');
+        return redirect()->route('admin.customers.show', $customer)->with('success', __('Address added.'));
     }
 
     public function edit(Customer $customer, CustomerAddress $address): View
@@ -48,13 +48,13 @@ class CustomerAddressController extends Controller implements HasMiddleware
     {
         $address->update(['is_default' => $request->boolean('is_default') || $address->is_default] + $request->validate(CustomerAddress::rules()));
 
-        return redirect()->route('admin.customers.show', $customer)->with('success', 'Address updated.');
+        return redirect()->route('admin.customers.show', $customer)->with('success', __('Address updated.'));
     }
 
     public function destroy(Customer $customer, CustomerAddress $address): RedirectResponse
     {
         $address->delete();
 
-        return back()->with('success', 'Address removed.');
+        return back()->with('success', __('Address removed.'));
     }
 }

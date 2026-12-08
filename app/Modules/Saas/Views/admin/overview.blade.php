@@ -16,8 +16,8 @@
 @section('content')
     <x-admin.page-header title="SaaS overview" :breadcrumbs="['SaaS', 'Overview']">
         @can('saas.create')
-            <a href="{{ route('admin.saas.tenants.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Onboard
-                tenant</a>
+            <a href="{{ route('admin.saas.tenants.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>
+                {{ __('Onboard tenant') }}</a>
         @endcan
     </x-admin.page-header>
 
@@ -28,9 +28,9 @@
                     <span class="stat-icon" style="background: {{ ['#2563eb', '#16a34a', '#7c3aed', '#ea580c'][$i] }}"><i
                             class="bi {{ $stat['icon'] }}"></i></span>
                     <div class="d-flex flex-column min-w-0">
-                        <span class="text-secondary small fw-medium">{{ $stat['label'] }}</span>
+                        <span class="text-secondary small fw-medium">{{ __($stat['label']) }}</span>
                         <span class="stat-value">{{ $stat['value'] }}</span>
-                        <span class="small text-secondary">{{ $stat['hint'] }}</span>
+                        <span class="small text-secondary">{{ __($stat['hint']) }}</span>
                     </div>
                 </div>
             </div>
@@ -41,7 +41,7 @@
         <div class="col-xl-8">
             <x-admin.card title="Revenue, last 6 months" subtitle="Paid invoices, including tax" class="h-100">
                 <div style="height: 260px">
-                    <canvas data-chart="line" role="img" aria-label="Revenue chart"
+                    <canvas data-chart="line" role="img" aria-label="{{ __('Revenue chart') }}"
                         data-values="{{ json_encode($chart) }}"></canvas>
                 </div>
             </x-admin.card>
@@ -70,7 +70,7 @@
                             class="d-flex align-items-center gap-3 px-4 py-3 border-top text-body">
                             <span class="flex-fill min-w-0">
                                 <span class="fw-semibold d-block text-truncate">{{ $tenant->name }}</span>
-                                <small class="text-secondary">{{ $tenant->plan?->name ?? 'No plan' }}</small>
+                                <small class="text-secondary">{{ $tenant->plan?->name ?? __('No plan') }}</small>
                             </span>
                             @if ($kind === 'trial')
                                 <small
@@ -83,7 +83,7 @@
                             @endif
                         </a>
                     @empty
-                        <div class="px-4 py-3 border-top small text-secondary">Nothing here.</div>
+                        <div class="px-4 py-3 border-top small text-secondary">{{ __('Nothing here.') }}</div>
                     @endforelse
                 </x-admin.card>
             </div>

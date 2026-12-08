@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Core\Localization\AdminLocales;
 use App\Core\Tenancy\Tenancy;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,8 +30,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $force_password_reset
  * @property Carbon|null $two_factor_confirmed_at
  * @property Carbon|null $last_login_at
+ * @property string|null $locale admin panel language (My profile); null = the admin default
  */
-class User extends Authenticatable implements PasskeyUser
+class User extends Authenticatable implements HasLocalePreference, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, LogsActivity, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
@@ -39,7 +42,7 @@ class User extends Authenticatable implements PasskeyUser
     protected $fillable = [
         'name', 'first_name', 'last_name', 'username', 'email', 'password', 'phone', 'avatar',
         'status', 'job_title', 'department', 'date_of_birth', 'gender', 'address', 'city', 'state',
-        'country', 'postal_code', 'bio', 'notes', 'require_two_factor', 'force_password_reset', 'theme',
+        'country', 'postal_code', 'bio', 'notes', 'require_two_factor', 'force_password_reset', 'theme', 'locale',
     ];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
@@ -55,6 +58,12 @@ class User extends Authenticatable implements PasskeyUser
             'require_two_factor' => 'boolean',
             'force_password_reset' => 'boolean',
         ];
+    }
+
+    /** Emails and notifications to this user go out in their language. */
+    public function preferredLocale(): string
+    {
+        return AdminLocales::for($this);
     }
 
     public function getActivitylogOptions(): LogOptions

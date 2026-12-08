@@ -8,7 +8,7 @@
 @section('content')
     <x-admin.page-header :title="$editing ? 'Edit plan: ' . $plan->name : 'Add plan'" :breadcrumbs="['SaaS', 'Plans' => route('admin.saas.plans.index'), $editing ? 'Edit' : 'Add']">
         <a href="{{ route('admin.saas.plans.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>
-            Back</a>
+            {{ __('Back') }}</a>
     </x-admin.page-header>
 
     <form method="POST" action="{{ $editing ? route('admin.saas.plans.update', $plan) : route('admin.saas.plans.store') }}"
@@ -22,11 +22,11 @@
                 <x-admin.card title="Plan">
                     <div class="row g-3">
                         <x-admin.form.input class="col-md-6" name="name" label="Name" :value="$plan->name" required
-                            placeholder="Business" />
+                            :placeholder="__('Business')" />
                         <x-admin.form.input class="col-md-6" name="slug" label="Code" :value="$plan->slug"
-                            placeholder="business (from the name)" />
+                            :placeholder="__('business (from the name)')" />
                         <x-admin.form.input class="col-12" name="description" label="Short description" :value="$plan->description"
-                            placeholder="Shown on the pricing page" />
+                            :placeholder="__('Shown on the pricing page')" />
                         <x-admin.form.input class="col-md-4" name="price_monthly" type="number" label="Price per month"
                             :value="$money($plan->price_monthly)" required hint="Before tax, e.g. 2499" />
                         <x-admin.form.input class="col-md-4" name="price_yearly" type="number" label="Price per year"
@@ -41,7 +41,7 @@
 
                 <x-admin.card title="Modules"
                     subtitle="What tenants on this plan can use. Changes apply to them straight away.">
-                    <div class="small text-secondary mb-2">Always included: @foreach ($core as $m)
+                    <div class="small text-secondary mb-2">{{ __('Always included:') }} @foreach ($core as $m)
                             <span class="badge badge-soft-secondary">{{ $m->name }}</span>
                         @endforeach
                     </div>
@@ -64,7 +64,7 @@
                     <div class="row g-3">
                         @foreach (\App\Modules\Saas\Models\Plan::LIMITS as $key => $label)
                             <x-admin.form.input class="col-md-4" :name="'limits[' . $key . ']'" :id="'limit_' . $key" type="number"
-                                :label="$label" :value="($plan->limits ?? [])[$key] ?? ''" placeholder="Unlimited" />
+                                :label="$label" :value="($plan->limits ?? [])[$key] ?? ''" :placeholder="__('Unlimited')" />
                         @endforeach
                     </div>
                 </x-admin.card>
@@ -73,13 +73,13 @@
                     subtitle="Create the same prices in each dashboard and paste their ids. Include tax in the gateway price (₹2,499 + 18% = ₹2,948.82).">
                     <div class="row g-3">
                         <x-admin.form.input class="col-md-6" name="razorpay_plan_monthly" label="Razorpay plan id, monthly"
-                            :value="$plan->razorpay_plan_monthly" placeholder="plan_N8xAbc…" />
+                            :value="$plan->razorpay_plan_monthly" :placeholder="__('plan_N8xAbc…')" />
                         <x-admin.form.input class="col-md-6" name="razorpay_plan_yearly" label="Razorpay plan id, yearly"
-                            :value="$plan->razorpay_plan_yearly" placeholder="plan_N8xDef…" />
+                            :value="$plan->razorpay_plan_yearly" :placeholder="__('plan_N8xDef…')" />
                         <x-admin.form.input class="col-md-6" name="stripe_price_monthly" label="Stripe price id, monthly"
-                            :value="$plan->stripe_price_monthly" placeholder="price_1P…" />
+                            :value="$plan->stripe_price_monthly" :placeholder="__('price_1P…')" />
                         <x-admin.form.input class="col-md-6" name="stripe_price_yearly" label="Stripe price id, yearly"
-                            :value="$plan->stripe_price_yearly" placeholder="price_1Q…" />
+                            :value="$plan->stripe_price_yearly" :placeholder="__('price_1Q…')" />
                     </div>
                 </x-admin.card>
             </div>
@@ -95,7 +95,7 @@
                     </div>
                 </x-admin.card>
                 <div class="card card-body flex-grow-0 d-grid"><button
-                        class="btn btn-primary">{{ $editing ? 'Save plan' : 'Create plan' }}</button></div>
+                        class="btn btn-primary">{{ $editing ? __('Save plan') : __('Create plan') }}</button></div>
             </div>
         </div>
     </form>

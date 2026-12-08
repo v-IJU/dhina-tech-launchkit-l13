@@ -38,7 +38,7 @@ class CustomerActionController extends Controller implements HasMiddleware
         }
 
         return back()->with('success', $blocking
-            ? "{$customer->name} is blocked: signed out everywhere and can't sign in."
+            ? __(':name is blocked: signed out everywhere and can\'t sign in.', ['name' => $customer->name])
             : "{$customer->name} can sign in again.");
     }
 
@@ -47,7 +47,7 @@ class CustomerActionController extends Controller implements HasMiddleware
         $status = Password::broker('customers')->sendResetLink(['email' => $customer->email]);
 
         return $status === Password::RESET_LINK_SENT
-            ? back()->with('success', "Password reset link sent to {$customer->email}.")
+            ? back()->with('success', __('Password reset link sent to :email.', ['email' => $customer->email]))
             : back()->with('error', __($status));
     }
 
@@ -55,14 +55,14 @@ class CustomerActionController extends Controller implements HasMiddleware
     {
         $customer->markEmailAsVerified();
 
-        return back()->with('success', 'Email address marked as confirmed.');
+        return back()->with('success', __('Email address marked as confirmed.'));
     }
 
     public function resendVerification(Customer $customer): RedirectResponse
     {
         $customer->sendEmailVerificationNotification();
 
-        return back()->with('success', "Confirmation email sent to {$customer->email}.");
+        return back()->with('success', __('Confirmation email sent to :email.', ['email' => $customer->email]));
     }
 
     /**
@@ -73,21 +73,21 @@ class CustomerActionController extends Controller implements HasMiddleware
         app(DisableTwoFactorAuthentication::class)($customer);
         activity('customers')->performedOn($customer)->event('2fa-reset')->log('Two-factor login reset by staff');
 
-        return back()->with('success', "Two-factor login turned off for {$customer->name}. They can set it up again from My account.");
+        return back()->with('success', __('Two-factor login turned off for :name. They can set it up again from My account.', ['name' => $customer->name]));
     }
 
     public function revokeApps(Customer $customer): RedirectResponse
     {
         $count = $customer->tokens()->delete();
 
-        return back()->with('success', "Signed out of {$count} app session(s).");
+        return back()->with('success', __('Signed out of :value app session(s).', ['value' => $count]));
     }
 
     public function revokeApp(Customer $customer, int $token): RedirectResponse
     {
         $customer->tokens()->whereKey($token)->delete();
 
-        return back()->with('success', 'App session signed out.');
+        return back()->with('success', __('App session signed out.'));
     }
 
     /**
@@ -97,7 +97,7 @@ class CustomerActionController extends Controller implements HasMiddleware
      */
     public function impersonate(Request $request, Customer $customer): RedirectResponse
     {
-        abort_unless($customer->isActive(), 422, 'Blocked customers cannot be signed in as.');
+        abort_unless($customer->isActive(), 422, __('Blocked customers cannot be signed in as.'));
 
         $request->session()->put('customer_impersonated_by', $request->user()->id);
         Auth::guard('customer')->login($customer);

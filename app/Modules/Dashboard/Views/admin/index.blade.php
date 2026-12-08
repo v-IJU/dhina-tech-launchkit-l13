@@ -3,7 +3,7 @@
 @section('content')
     <x-admin.page-header title="Dashboard" :breadcrumbs="['Main']">
         <a href="{{ request()->fullUrl() }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>
-            Refresh</a>
+            {{ __('Refresh') }}</a>
     </x-admin.page-header>
 
     {{-- Key numbers --}}
@@ -14,7 +14,7 @@
                     <span class="stat-icon" style="background: {{ $stat['color'] }}"><i
                             class="bi {{ $stat['icon'] }}"></i></span>
                     <div class="d-flex flex-column min-w-0">
-                        <span class="text-secondary small fw-medium">{{ $stat['label'] }}</span>
+                        <span class="text-secondary small fw-medium">{{ __($stat['label']) }}</span>
                         <span class="stat-value">{{ number_format($stat['value']) }}</span>
                         <span><span class="badge badge-soft-{{ $stat['tone'] }}">{{ $stat['note'] }}</span></span>
                     </div>
@@ -30,21 +30,21 @@
                     <div class="nav nav-tabs-soft">
                         @foreach ([7, 14, 30] as $r)
                             <a href="{{ route('admin.dashboard', ['range' => $r]) }}"
-                                class="nav-link py-1 {{ $range === $r ? 'active' : '' }}">{{ $r }}D</a>
+                                class="nav-link py-1 {{ $range === $r ? 'active' : '' }}">{{ __(':rD', ['r' => $r]) }}</a>
                         @endforeach
                     </div>
                 </x-slot:actions>
                 <div class="d-flex gap-4 mb-3">
                     @foreach ($chart['series'] as $series)
                         <div>
-                            <div class="small text-secondary">{{ $series['label'] }}</div>
+                            <div class="small text-secondary">{{ __($series['label']) }}</div>
                             <div class="fs-5 fw-bold">{{ number_format(array_sum($series['values'])) }}</div>
                         </div>
                     @endforeach
                 </div>
                 <div style="height: 260px">
                     <canvas data-chart="line" data-values='@json($chart)' role="img"
-                        aria-label="Daily activity chart"></canvas>
+                        aria-label="{{ __('Daily activity chart') }}"></canvas>
                 </div>
             </x-admin.card>
         </div>
@@ -52,10 +52,10 @@
             <x-admin.card title="Users by role" subtitle="Live from the users table" class="h-100">
                 <div class="position-relative mx-auto" style="width: 190px; height: 190px">
                     <canvas data-chart="doughnut" data-values='@json($roles)' role="img"
-                        aria-label="Users by role chart"></canvas>
+                        aria-label="{{ __('Users by role chart') }}"></canvas>
                     <div class="position-absolute top-50 start-50 translate-middle text-center">
                         <div class="fs-3 fw-bold lh-1">{{ $roles['total'] }}</div><small
-                            class="text-secondary">users</small>
+                            class="text-secondary">{{ __('users') }}</small>
                     </div>
                 </div>
                 <div class="d-flex flex-column gap-2 mt-4">
@@ -79,16 +79,16 @@
             <x-admin.card title="Recently added users" :flush="true" class="h-100">
                 @can('users.view')
                     <x-slot:actions><a href="{{ route('admin.users.index') }}"
-                            class="btn btn-sm btn-outline-secondary">View all</a></x-slot:actions>
+                            class="btn btn-sm btn-outline-secondary">{{ __('View all') }}</a></x-slot:actions>
                 @endcan
                 <div class="table-responsive">
                     <table class="table align-middle">
                         <thead>
                             <tr>
-                                <th>User</th>
-                                <th>Role</th>
-                                <th>Status</th>
-                                <th>Joined</th>
+                                <th>{{ __('User') }}</th>
+                                <th>{{ __('Role') }}</th>
+                                <th>{{ __('Status') }}</th>
+                                <th>{{ __('Joined') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -125,8 +125,9 @@
                     ' · ' .
                     (\App\Modules\Saas\Models\Tenant::STATUSES[$saasTenant->status] ?? $saasTenant->status)" class="h-100">
                     @if ($saasTenant->status === 'trial')
-                        <div class="alert alert-info py-2 small">Free trial: {{ $saasTenant->trialDaysLeft() }}
-                            {{ \Illuminate\Support\Str::plural('day', $saasTenant->trialDaysLeft()) }} left.</div>
+                        <div class="alert alert-info py-2 small">
+                            {{ __('Free trial: :trial_days_left :trial_days_left2 left.', ['trial_days_left' => $saasTenant->trialDaysLeft(), 'trial_days_left2' => \Illuminate\Support\Str::plural('day', $saasTenant->trialDaysLeft())]) }}
+                        </div>
                     @endif
                     <div class="d-flex flex-column gap-3">
                         @foreach ($planUsage as $key => [$used, $limit])
@@ -143,8 +144,8 @@
                         @endforeach
                     </div>
                     @can('billing.view')
-                        <a href="{{ route('admin.billing.index') }}" class="btn btn-sm btn-outline-primary mt-3">Billing and
-                            invoices</a>
+                        <a href="{{ route('admin.billing.index') }}"
+                            class="btn btn-sm btn-outline-primary mt-3">{{ __('Billing and invoices') }}</a>
                     @endcan
                 </x-admin.card>
             @else
@@ -176,7 +177,7 @@
             <x-admin.card title="Recent activity" class="h-100">
                 @can('activity.view')
                     <x-slot:actions><a href="{{ route('admin.activity.index') }}"
-                            class="btn btn-sm btn-outline-secondary">View log</a></x-slot:actions>
+                            class="btn btn-sm btn-outline-secondary">{{ __('View log') }}</a></x-slot:actions>
                 @endcan
                 <div class="d-flex flex-column gap-3">
                     @forelse ($activity as $item)
@@ -188,12 +189,12 @@
                                         <span class="text-secondary">· {{ class_basename($item->subject_type) }}</span>
                                     @endif
                                 </span>
-                                <small class="text-secondary">{{ $item->causer?->name ?? 'System' }} ·
+                                <small class="text-secondary">{{ $item->causer?->name ?? __('System') }} ·
                                     {{ $item->created_at->diffForHumans() }}</small>
                             </div>
                         </div>
                     @empty
-                        <span class="text-secondary">No activity yet.</span>
+                        <span class="text-secondary">{{ __('No activity yet.') }}</span>
                     @endforelse
                 </div>
             </x-admin.card>
@@ -203,7 +204,7 @@
                 <x-admin.card title="Latest enquiries" :flush="true" class="h-100">
                     @can('inbox.view')
                         <x-slot:actions><a href="{{ route('admin.inbox.index') }}"
-                                class="btn btn-sm btn-outline-secondary">Open inbox</a></x-slot:actions>
+                                class="btn btn-sm btn-outline-secondary">{{ __('Open inbox') }}</a></x-slot:actions>
                     @endcan
                     <div class="list-group list-group-flush">
                         @forelse ($latestMessages as $message)
@@ -221,7 +222,7 @@
                                 </div>
                             </a>
                         @empty
-                            <div class="p-4 text-secondary">No enquiries yet.</div>
+                            <div class="p-4 text-secondary">{{ __('No enquiries yet.') }}</div>
                         @endforelse
                     </div>
                 </x-admin.card>
@@ -237,7 +238,7 @@
                                 <span
                                     class="d-flex align-items-center justify-content-center rounded-3 bg-{{ $action['tone'] }}-subtle text-{{ $action['tone'] }}-emphasis"
                                     style="width: 36px; height: 36px"><i class="bi {{ $action['icon'] }}"></i></span>
-                                <span class="small">{{ $action['label'] }}</span>
+                                <span class="small">{{ __($action['label']) }}</span>
                             </a>
                         </div>
                     @endforeach

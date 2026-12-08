@@ -52,8 +52,8 @@ class PostRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'category_id.required' => 'Please choose a category.',
-            'published_at.required' => 'Pick a date and time for scheduled posts.',
+            'category_id.required' => __('Please choose a category.'),
+            'published_at.required' => __('Pick a date and time for scheduled posts.'),
         ];
     }
 }

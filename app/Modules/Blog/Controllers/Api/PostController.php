@@ -94,7 +94,7 @@ class PostController extends Controller implements HasMiddleware
     {
         $post->delete();
 
-        return response()->json(['message' => 'Post moved to the trash.']);
+        return response()->json(['message' => __('Post moved to the trash.')]);
     }
 
     public function categories(): JsonResponse

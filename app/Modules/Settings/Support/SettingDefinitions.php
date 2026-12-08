@@ -122,10 +122,12 @@ class SettingDefinitions
                 ],
             ],
             'languages' => [
-                'label' => 'Languages', 'icon' => 'bi-translate', 'description' => 'Show the website in more than one language. Pages, posts and menus can then be translated.',
+                'label' => 'Languages', 'icon' => 'bi-translate', 'description' => 'Website languages (pages, posts and menus can be translated) and admin panel languages (each user picks theirs in My profile).',
                 'fields' => [
                     'default_locale' => ['type' => 'select', 'label' => 'Main language', 'rules' => ['required', 'in:'.implode(',', array_keys(config('starter.locales')))], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'default' => 'en', 'hint' => 'The language your content is written in first.'],
                     'website_locales' => ['type' => 'checkboxes', 'label' => 'Also show the website in', 'rules' => ['nullable', 'array'], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'span' => true, 'hint' => 'A language switcher appears in the website header. Untranslated pages show in the main language.'],
+                    'admin_default_locale' => ['type' => 'select', 'label' => 'Admin panel main language', 'rules' => ['required', 'in:'.implode(',', array_keys(config('starter.locales')))], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'default' => 'en', 'hint' => 'For users who have not picked a language, and for emails to them.'],
+                    'admin_locales' => ['type' => 'checkboxes', 'label' => 'Admin panel also in', 'rules' => ['nullable', 'array'], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'span' => true, 'hint' => 'Each user picks theirs in My profile. Needs a translation file (lang/xx.json): php artisan lang:missing xx --write starts one.'],
                 ],
             ],
             'monitoring' => [

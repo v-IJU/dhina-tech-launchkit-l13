@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>{{ $title ?? 'Connection problem' }}</title>
+    <title>{{ $title ?? __('Connection problem') }}</title>
     <style>
         body {
             font-family: system-ui, sans-serif;
@@ -39,10 +39,10 @@
 
 <body>
     <main>
-        <h1>{{ $title ?? "We couldn't finish connecting" }}</h1>
+        <h1>{{ $title ?? __("We couldn't finish connecting") }}</h1>
         <p>{{ $message }}</p>
         @unless (isset($title))
-            <p>Close this tab, go back to the admin panel and click <strong>Connect</strong> again.</p>
+            <p>{!! __('Close this tab, go back to the admin panel and click <strong>Connect</strong> again.') !!}</p>
         @endunless
     </main>
 </body>

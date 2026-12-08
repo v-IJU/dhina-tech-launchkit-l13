@@ -11,14 +11,16 @@
     </ul>
 
     @if ($location === 'admin')
-        <p class="text-secondary">Drag <i class="bi bi-grip-vertical"></i> to reorder within a group. Items come from each
-            module's <code>module.json</code>; a role only sees items it has permission to view.</p>
+        <p class="text-secondary">{{ __('Drag') }} <i class="bi bi-grip-vertical"></i>
+            {{ __('to reorder within a group. Items come from each module\'s') }}
+            <code>module.json</code>{{ __('; a role only sees items it has permission to view.') }}
+        </p>
         <div class="row g-3">
             @foreach ($groups as $group => $groupItems)
                 <div class="col-lg-6">
                     <x-admin.card :title="$group" :flush="true">
-                        <x-slot:actions><span class="badge badge-soft-secondary">{{ $groupItems->count() }}
-                                items</span></x-slot:actions>
+                        <x-slot:actions><span
+                                class="badge badge-soft-secondary">{{ __(':group_items items', ['group_items' => $groupItems->count()]) }}</span></x-slot:actions>
                         <div class="list-group list-group-flush" data-menu-sortable="{{ route('admin.menus.sort') }}">
                             @foreach ($groupItems as $item)
                                 @include('menus::admin._item', ['item' => $item])
@@ -49,14 +51,13 @@
                         <input type="hidden" name="location" value="{{ $location }}">
                         <x-admin.card title="Add menu item">
                             <div class="d-flex flex-column gap-3">
-                                <x-admin.form.input name="label" label="Label" placeholder="Careers" required />
-                                <x-admin.form.input name="url" label="Link" placeholder="/careers or https://…"
-                                    required />
+                                <x-admin.form.input name="label" label="Label" :placeholder="__('Careers')" required />
+                                <x-admin.form.input name="url" label="Link" :placeholder="__('/careers or https://…')" required />
                                 <x-admin.form.select name="parent_id" label="Show under" :options="$items->pluck('label', 'id')->all()"
                                     placeholder="Top level" />
                                 <x-admin.form.checkbox name="new_tab" label="Open in a new tab" />
                             </div>
-                            <x-slot:footer><button class="btn btn-primary">Add to menu</button></x-slot:footer>
+                            <x-slot:footer><button class="btn btn-primary">{{ __('Add to menu') }}</button></x-slot:footer>
                         </x-admin.card>
                     </form>
                 @endcan

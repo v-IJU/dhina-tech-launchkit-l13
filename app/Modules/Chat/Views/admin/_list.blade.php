@@ -14,8 +14,8 @@
             <span class="d-flex justify-content-between gap-2">
                 <small class="text-secondary text-truncate">
                     @if ($c['last']['mine'] ?? false)
-                        You:
-                    @endif{{ $c['last']['text'] ?? 'No messages yet' }}
+                        {{ __('You:') }}
+                    @endif{{ $c['last']['text'] ?? __('No messages yet') }}
                 </small>
                 <span class="badge rounded-pill bg-primary {{ $c['unread'] ? '' : 'd-none' }}"
                     data-chat-badge>{{ $c['unread'] }}</span>
@@ -23,5 +23,5 @@
         </span>
     </a>
 @empty
-    <div class="p-4 text-center text-secondary small" data-chat-none>No chats yet.</div>
+    <div class="p-4 text-center text-secondary small" data-chat-none>{{ __('No chats yet.') }}</div>
 @endforelse

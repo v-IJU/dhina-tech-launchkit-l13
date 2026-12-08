@@ -73,7 +73,7 @@ class TestimonialController extends Controller implements HasMiddleware
         $data = $this->prepare($request, $request->validated());
         Testimonial::create($data);
 
-        return redirect()->route('admin.testimonials.index')->with('success', 'Testimonial created.');
+        return redirect()->route('admin.testimonials.index')->with('success', __('Testimonial created.'));
     }
 
     public function edit(Testimonial $testimonial): View
@@ -86,28 +86,28 @@ class TestimonialController extends Controller implements HasMiddleware
         $data = $this->prepare($request, $request->validated(), $testimonial);
         $testimonial->update($data);
 
-        return redirect()->route('admin.testimonials.index')->with('success', 'Testimonial updated.');
+        return redirect()->route('admin.testimonials.index')->with('success', __('Testimonial updated.'));
     }
 
     public function destroy(Testimonial $testimonial): RedirectResponse
     {
         $testimonial->delete();
 
-        return back()->with('success', 'Testimonial moved to the trash.');
+        return back()->with('success', __('Testimonial moved to the trash.'));
     }
 
     public function restore(Testimonial $testimonial): RedirectResponse
     {
         $testimonial->restore();
 
-        return back()->with('success', 'Testimonial restored.');
+        return back()->with('success', __('Testimonial restored.'));
     }
 
     public function forceDelete(Testimonial $testimonial): RedirectResponse
     {
         $testimonial->forceDelete(); // the model removes its uploaded files
 
-        return back()->with('success', 'Testimonial deleted forever.');
+        return back()->with('success', __('Testimonial deleted forever.'));
     }
 
     /**

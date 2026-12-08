@@ -44,7 +44,7 @@ class AuthController extends Controller
      */
     public function register(Request $request): JsonResponse
     {
-        abort_unless(CustomerAccounts::registrationOpen(), 403, 'Sign up is closed. Please contact us.');
+        abort_unless(CustomerAccounts::registrationOpen(), 403, __('Sign up is closed. Please contact us.'));
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -121,7 +121,7 @@ class AuthController extends Controller
         $request->validate(['email' => ['required', 'email']]);
         Password::broker('customers')->sendResetLink(['email' => Str::lower((string) $request->input('email'))]);
 
-        return response()->json(['message' => 'If that email has an account, a reset link is on its way.']);
+        return response()->json(['message' => __('If that email has an account, a reset link is on its way.')]);
     }
 
     /**
@@ -155,7 +155,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => __($status)]);
         }
 
-        return response()->json(['message' => 'Password changed. Sign in with the new password.']);
+        return response()->json(['message' => __('Password changed. Sign in with the new password.')]);
     }
 
     /**
@@ -167,7 +167,7 @@ class AuthController extends Controller
         $customer = $request->user();
         $customer->currentAccessToken()->delete();
 
-        return response()->json(['message' => 'Signed out.']);
+        return response()->json(['message' => __('Signed out.')]);
     }
 
     private function tokenResponse(Customer $customer, NewAccessToken $token): JsonResponse

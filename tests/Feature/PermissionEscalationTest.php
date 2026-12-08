@@ -66,7 +66,7 @@ class PermissionEscalationTest extends TestCase
         $this->actingAs($manager)->put(route('admin.roles.update', Role::findByName('editor')), ['display_name' => 'Editor', 'color' => '#0891b2', 'permissions' => []])->assertForbidden();
 
         // the form shows the boxes they can't give as disabled
-        $this->actingAs($manager)->get(route('admin.roles.edit', $helper))->assertSee('value="settings.edit"', false)->assertSee("you can't give it", false);
+        $this->actingAs($manager)->get(route('admin.roles.edit', $helper))->assertSee('value="settings.edit"', false)->assertSee("you can't give it");   // escaped as &#039; in the title attribute
     }
 
     public function test_cannot_change_own_role_or_give_a_bigger_role(): void

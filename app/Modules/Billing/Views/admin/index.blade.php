@@ -4,23 +4,30 @@
     <x-admin.page-header title="Billing" :breadcrumbs="['System', 'Billing']">
         @can('billing.manage')
             <a href="{{ route('admin.billing.plans') }}" class="btn btn-primary"><i class="bi bi-stars me-1"></i>
-                {{ $subscription && $subscription->isLive() ? 'Change plan' : 'Choose a plan' }}</a>
+                {{ $subscription && $subscription->isLive() ? __('Change plan') : __('Choose a plan') }}</a>
         @endcan
     </x-admin.page-header>
 
     @if ($tenant->status === 'trial')
         <div class="alert alert-info d-flex align-items-center gap-2">
             <i class="bi bi-hourglass-split"></i>
-            <div class="flex-fill">You're on a free trial of <strong>{{ $tenant->plan?->name }}</strong>.
-                {{ $tenant->trialDaysLeft() }} {{ \Illuminate\Support\Str::plural('day', $tenant->trialDaysLeft()) }} left
-                (ends {{ $tenant->trial_ends_at?->format('d M Y') }}).</div>
+            <div class="flex-fill">{!! __(
+                'You\'re on a free trial of <strong>:name</strong>. :trial_days_left :trial_days_left2 left (ends :trial_ends_at).',
+                [
+                    'name' => e($tenant->plan?->name),
+                    'trial_days_left' => e($tenant->trialDaysLeft()),
+                    'trial_days_left2' => e(\Illuminate\Support\Str::plural('day', $tenant->trialDaysLeft())),
+                    'trial_ends_at' => e($tenant->trial_ends_at?->format('d M Y')),
+                ],
+            ) !!}</div>
         </div>
     @elseif ($tenant->status === 'past_due')
-        <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i> Your last payment failed. Please pay
-            within {{ config('starter.tenancy.grace_days') }} days to avoid suspension.</div>
+        <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i>
+            {{ __('Your last payment failed. Please pay within :grace_days days to avoid suspension.', ['grace_days' => config('starter.tenancy.grace_days')]) }}
+        </div>
     @elseif ($tenant->isBlocked())
-        <div class="alert alert-danger"><i class="bi bi-lock me-1"></i> Your account is suspended. Choose a plan and pay to
-            unlock everything straight away.</div>
+        <div class="alert alert-danger"><i class="bi bi-lock me-1"></i>
+            {{ __('Your account is suspended. Choose a plan and pay to unlock everything straight away.') }}</div>
     @endif
 
     <div class="row g-4">
@@ -28,17 +35,12 @@
             <x-admin.card title="Current plan">
                 <div class="d-flex flex-wrap align-items-center gap-3">
                     <div class="flex-fill">
-                        <div class="fs-4 fw-bold">{{ $tenant->plan?->name ?? 'No plan' }}</div>
+                        <div class="fs-4 fw-bold">{{ $tenant->plan?->name ?? __('No plan') }}</div>
                         <div class="text-secondary">
                             @if ($subscription && $subscription->isLive())
-                                {{ $subscription->plan?->formattedPrice($subscription->interval) }} /
-                                {{ $subscription->interval }} via
-                                {{ \App\Modules\Saas\Models\Subscription::GATEWAYS[$subscription->gateway] ?? $subscription->gateway }}
-                                ·
-                                {{ $subscription->cancel_at_period_end || $subscription->status === 'cancelled' ? 'ends' : 'renews' }}
-                                {{ $subscription->current_period_end?->format('d M Y') }}
+                                {{ __(':interval / :interval2 via :gateway · :status :current_period_end', ['interval' => $subscription->plan?->formattedPrice($subscription->interval), 'interval2' => $subscription->interval, 'gateway' => \App\Modules\Saas\Models\Subscription::GATEWAYS[$subscription->gateway] ?? $subscription->gateway, 'status' => $subscription->cancel_at_period_end || $subscription->status === 'cancelled' ? __('ends') : __('renews'), 'current_period_end' => $subscription->current_period_end?->format('d M Y')]) }}
                             @else
-                                {{ $tenant->plan?->formattedPrice() }} / month
+                                {{ __(':formatted_price / month', ['formatted_price' => $tenant->plan?->formattedPrice()]) }}
                             @endif
                         </div>
                     </div>
@@ -54,7 +56,7 @@
                             <div class="text-secondary small">{{ \App\Modules\Saas\Models\Plan::LIMITS[$key] }}</div>
                             <div class="fs-5 fw-bold">{{ number_format($used) }} <small
                                     class="text-secondary fw-normal fs-6">/
-                                    {{ $limit === null ? 'Unlimited' : number_format($limit) }}</small></div>
+                                    {{ $limit === null ? __('Unlimited') : number_format($limit) }}</small></div>
                             @if ($limit)
                                 <div class="progress mt-1" style="height: 6px">
                                     <div class="progress-bar {{ $used >= $limit ? 'bg-danger' : ($used / $limit > 0.8 ? 'bg-warning' : '') }}"
@@ -71,11 +73,11 @@
                     <table class="table align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Number</th>
-                                <th>Date</th>
-                                <th>Description</th>
-                                <th class="text-end">Total</th>
-                                <th>Status</th>
+                                <th>{{ __('Number') }}</th>
+                                <th>{{ __('Date') }}</th>
+                                <th>{{ __('Description') }}</th>
+                                <th class="text-end">{{ __('Total') }}</th>
+                                <th>{{ __('Status') }}</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -94,7 +96,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="small text-secondary">No invoices yet.</td>
+                                    <td colspan="6" class="small text-secondary">{{ __('No invoices yet.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -118,19 +120,20 @@
                     <x-admin.card title="Cancel subscription"
                         subtitle="Stops renewing. Everything works until the end of the paid period.">
                         <form method="POST" action="{{ route('admin.billing.cancel') }}"
-                            data-confirm="Cancel your subscription?"
-                            data-confirm-body="It will not renew. You keep access until {{ $subscription->current_period_end?->format('d M Y') }}."
-                            data-confirm-button="Cancel subscription">
+                            data-confirm="{{ __('Cancel your subscription?') }}"
+                            data-confirm-body="{{ __('It will not renew. You keep access until :current_period_end.', ['current_period_end' => $subscription->current_period_end?->format('d M Y')]) }}"
+                            data-confirm-button="{{ __('Cancel subscription') }}">
                             @csrf
-                            <button class="btn btn-outline-danger w-100">Cancel subscription</button>
+                            <button class="btn btn-outline-danger w-100">{{ __('Cancel subscription') }}</button>
                         </form>
                     </x-admin.card>
                 @endcan
             @endif
 
             <x-admin.card title="Need help?">
-                <p class="small text-secondary mb-0">For bank transfer, a custom plan or invoice changes, write to
-                    {{ \App\Core\Tenancy\Tenancy::central(fn() => setting('contact_email')) ?: 'us' }}.</p>
+                <p class="small text-secondary mb-0">
+                    {{ __('For bank transfer, a custom plan or invoice changes, write to :central.', ['central' => \App\Core\Tenancy\Tenancy::central(fn() => setting('contact_email')) ?: __('us')]) }}
+                </p>
             </x-admin.card>
         </div>
     </div>

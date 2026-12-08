@@ -29,10 +29,10 @@ class CustomerWelcome extends Notification implements ShouldQueue
         $site = setting('site_name', config('app.name'));
 
         return (new MailMessage)
-            ->subject("Welcome to {$site}")
-            ->greeting("Hello {$notifiable->name},")
-            ->line("Thanks for creating an account with {$site}.")
-            ->action('Go to my account', frontend_url('/account') ?? route('customer.account'))
-            ->line('You can update your details, saved addresses and security settings there at any time.');
+            ->subject(__('Welcome to :site', ['site' => $site]))
+            ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
+            ->line(__('Thanks for creating an account with :site.', ['site' => $site]))
+            ->action(__('Go to my account'), frontend_url('/account') ?? route('customer.account'))
+            ->line(__('You can update your details, saved addresses and security settings there at any time.'));
     }
 }

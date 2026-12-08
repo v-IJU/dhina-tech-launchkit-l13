@@ -4,8 +4,8 @@
 
 @section('content')
     <x-admin.page-header title="Import FAQs" :breadcrumbs="['Website CMS', 'FAQs', 'Import']">
-        <a href="{{ route('admin.faqs.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back
-            to list</a>
+        <a href="{{ route('admin.faqs.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>
+            {{ __('Back to list') }}</a>
     </x-admin.page-header>
 
     <div class="row g-4 mb-4">
@@ -15,22 +15,22 @@
                     class="d-flex flex-column gap-3">
                     @csrf
                     <div>
-                        <label for="import_file" class="form-label">Excel or CSV file</label>
+                        <label for="import_file" class="form-label">{{ __('Excel or CSV file') }}</label>
                         <input type="file" name="file" id="import_file" accept=".xlsx,.xls,.csv"
                             class="form-control @error('file') is-invalid @enderror" required>
                         @error('file')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
-                        <div class="form-text">Up to {{ setting('import_max_mb', 20) }} MB. More than
-                            {{ number_format((int) setting('import_queue_above', 1000)) }} rows run in the background; you
-                            get a notification when it's done.</div>
+                        <div class="form-text">
+                            {{ __('Up to :import_max_mb MB. More than :int rows run in the background; you get a notification when it\'s done.', ['import_max_mb' => setting('import_max_mb', 20), 'int' => number_format((int) setting('import_queue_above', 1000))]) }}
+                        </div>
                     </div>
                     <x-admin.form.checkbox name="dry_run" label="Only check the file (don't save anything)"
                         :checked="old('dry_run', false)" />
                     <div class="d-flex gap-2">
-                        <button class="btn btn-primary"><i class="bi bi-upload me-1"></i> Import</button>
+                        <button class="btn btn-primary"><i class="bi bi-upload me-1"></i> {{ __('Import') }}</button>
                         <a href="{{ route('admin.faqs.import.template') }}" class="btn btn-outline-secondary"><i
-                                class="bi bi-file-earmark-excel me-1"></i> Download template</a>
+                                class="bi bi-file-earmark-excel me-1"></i> {{ __('Download template') }}</a>
                     </div>
                 </form>
             </x-admin.card>
@@ -40,21 +40,23 @@
             <x-admin.card title="Columns" :flush="true">
                 <div class="px-4 pt-3 small text-secondary">
                     <ul class="mb-3 ps-3">
-                        <li>First row = headings, any order. Unknown columns are ignored.</li>
-                        <li>A row with an <strong>ID</strong> that exists <strong>updates</strong> that FAQ; rows without an
-                            ID are <strong>added</strong>.</li>
-                        <li>Tip: <strong>Export</strong> the list, edit it in Excel, import it back.</li>
-                        <li>Rows with errors are skipped; download them from "Recent imports", fix and import again.</li>
+                        <li>{{ __('First row = headings, any order. Unknown columns are ignored.') }}</li>
+                        <li>{!! __(
+                            'A row with an <strong>ID</strong> that exists <strong>updates</strong> that FAQ; rows without an ID are <strong>added</strong>.',
+                        ) !!}</li>
+                        <li>{!! __('Tip: <strong>Export</strong> the list, edit it in Excel, import it back.') !!}</li>
+                        <li>{{ __('Rows with errors are skipped; download them from "Recent imports", fix and import again.') }}
+                        </li>
                     </ul>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-sm align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Heading</th>
-                                <th>Required</th>
-                                <th>Rules</th>
-                                <th>Example</th>
+                                <th>{{ __('Heading') }}</th>
+                                <th>{{ __('Required') }}</th>
+                                <th>{{ __('Rules') }}</th>
+                                <th>{{ __('Example') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -63,8 +65,8 @@
                                     <td class="fw-semibold">{{ $column['heading'] }}</td>
                                     <td>
                                         @if ($column['required'])
-                                        <span class="badge badge-soft-danger">Required</span>@else<span
-                                                class="text-secondary small">Optional</span>
+                                        <span class="badge badge-soft-danger">{{ __('Required') }}</span>@else<span
+                                                class="text-secondary small">{{ __('Optional') }}</span>
                                         @endif
                                     </td>
                                     <td class="small text-secondary">{{ $column['rules'] }}</td>

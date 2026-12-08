@@ -103,7 +103,7 @@ class AiController extends Controller implements HasMiddleware
         $data = $request->validate(['question' => ['required', 'string', 'max:2000']]);
 
         if (! AiSettings::ready()) {
-            return back()->withErrors(['question' => 'Choose an AI provider and add its API key under Settings > AI first.']);
+            return back()->withErrors(['question' => __('Choose an AI provider and add its API key under Settings > AI first.')]);
         }
 
         /** @var User $user */

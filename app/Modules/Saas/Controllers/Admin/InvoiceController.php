@@ -53,14 +53,14 @@ class InvoiceController extends Controller implements HasMiddleware
         $reference = $request->validate(['reference' => ['nullable', 'string', 'max:100']])['reference'] ?? null;
         $invoice->forceFill(['status' => 'paid', 'paid_at' => now(), 'gateway' => $invoice->gateway ?? 'manual', 'gateway_payment_id' => $invoice->gateway_payment_id ?? $reference])->save();
 
-        return back()->with('success', "Invoice {$invoice->number} marked as paid.");
+        return back()->with('success', __('Invoice :number marked as paid.', ['number' => $invoice->number]));
     }
 
     public function void(Invoice $invoice): RedirectResponse
     {
-        abort_if($invoice->status === 'paid' && $invoice->gateway !== 'manual', 422, 'Refund gateway payments in the gateway dashboard first.');
+        abort_if($invoice->status === 'paid' && $invoice->gateway !== 'manual', 422, __('Refund gateway payments in the gateway dashboard first.'));
         $invoice->forceFill(['status' => 'void'])->save();
 
-        return back()->with('success', "Invoice {$invoice->number} voided.");
+        return back()->with('success', __('Invoice :number voided.', ['number' => $invoice->number]));
     }
 }

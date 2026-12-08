@@ -37,9 +37,9 @@
                                         <i class="bi bi-star-fill text-warning"></i>
                                     @endif
                                     @if ($message->replied_at)
-                                        <i class="bi bi-reply-fill text-success" title="Replied"></i>
+                                        <i class="bi bi-reply-fill text-success" title="{{ __('Replied') }}"></i>
                                     @endif
-                                    {{ $message->subject ?: 'No subject' }}
+                                    {{ $message->subject ?: __('No subject') }}
                                 </div>
                                 <div class="small text-secondary text-truncate">
                                     {{ \Illuminate\Support\Str::limit($message->message, 80) }}</div>
@@ -60,7 +60,7 @@
                         <div class="d-flex gap-3 align-items-center">
                             <x-admin.avatar :name="$selected->name" />
                             <div>
-                                <h2 class="h5 fw-bold mb-0">{{ $selected->subject ?: 'No subject' }}</h2>
+                                <h2 class="h5 fw-bold mb-0">{{ $selected->subject ?: __('No subject') }}</h2>
                                 <div class="small text-secondary">
                                     {{ $selected->name }} · <a
                                         href="mailto:{{ $selected->email }}">{{ $selected->email }}</a>
@@ -75,9 +75,10 @@
                                 <form method="POST" action="{{ route('admin.inbox.star', $selected) }}">@csrf
                                     @method('PATCH')<button class="btn btn-sm btn-outline-secondary"><i
                                             class="bi {{ $selected->is_starred ? 'bi-star-fill text-warning' : 'bi-star' }}"></i>
-                                        {{ $selected->is_starred ? 'Starred' : 'Star' }}</button></form>
+                                        {{ $selected->is_starred ? __('Starred') : __('Star') }}</button></form>
                                 <form method="POST" action="{{ route('admin.inbox.unread', $selected) }}">@csrf
-                                    @method('PATCH')<button class="btn btn-sm btn-outline-secondary">Mark unread</button>
+                                    @method('PATCH')<button
+                                        class="btn btn-sm btn-outline-secondary">{{ __('Mark unread') }}</button>
                                 </form>
                             @endcan
                             @can('inbox.delete')
@@ -86,13 +87,15 @@
                         </div>
                     </div>
                     <div class="p-4 flex-fill d-flex flex-column gap-3">
-                        <small class="text-secondary">Received {{ $selected->created_at->format('d M Y, H:i') }} from
-                            <code>{{ $selected->page ?: 'website' }}</code> · IP {{ $selected->ip_address }}</small>
+                        <small
+                            class="text-secondary">{{ __('Received :created_at from', ['created_at' => $selected->created_at->format('d M Y, H:i')]) }}
+                            <code>{{ $selected->page ?: 'website' }}</code>
+                            {{ __('· IP :ip_address', ['ip_address' => $selected->ip_address]) }}</small>
                         <p class="mb-0" style="white-space: pre-line; line-height: 1.7">{{ $selected->message }}</p>
                         @foreach ($selected->replies as $reply)
                             <div class="border-start border-3 border-primary ps-3 mt-2">
-                                <small class="text-secondary">{{ $reply->user?->name ?? 'Staff' }} replied
-                                    {{ $reply->created_at->diffForHumans() }}</small>
+                                <small
+                                    class="text-secondary">{{ __(':name replied :created_at', ['name' => $reply->user?->name ?? __('Staff'), 'created_at' => $reply->created_at->diffForHumans()]) }}</small>
                                 <p class="mb-0" style="white-space: pre-line">{{ $reply->body }}</p>
                             </div>
                         @endforeach
@@ -101,16 +104,15 @@
                         <form method="POST" action="{{ route('admin.inbox.reply', $selected) }}"
                             class="p-4 border-top bg-body-tertiary d-flex flex-column gap-2">
                             @csrf
-                            <x-admin.form.textarea name="body" :label="'Reply to ' . $selected->name" rows="4"
-                                placeholder="Write a reply… it is emailed from the queue" required />
-                            <div class="text-end"><button class="btn btn-primary"><i class="bi bi-send me-1"></i> Send
-                                    reply</button></div>
+                            <x-admin.form.textarea name="body" :label="'Reply to ' . $selected->name" rows="4" :placeholder="__('Write a reply… it is emailed from the queue')" required />
+                            <div class="text-end"><button class="btn btn-primary"><i class="bi bi-send me-1"></i>
+                                    {{ __('Send reply') }}</button></div>
                         </form>
                     @endcan
                 @else
                     <div class="m-auto text-center text-secondary p-5">
                         <i class="bi bi-envelope-open fs-1 d-block mb-2 opacity-50"></i>
-                        Select a message to read it.
+                        {{ __('Select a message to read it.') }}
                     </div>
                 @endif
             </div>
