@@ -18,14 +18,21 @@ class SettingDefinitions
     public const COLORS = ['#2563eb', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#0891b2', '#0f172a'];
 
     /**
-     * Tabs shown in this context: a tab with a "module" key only appears when that module can be used here
-     * (e.g. Customers in a tenant, Billing and Monitoring in your SaaS console).
+     * Tabs shown in this context: a tab (or a single field) with a "module" key only appears when that module can
+     * be used here (e.g. Customers in a tenant, Billing and Monitoring in your SaaS console, website settings only
+     * with the Pages module). Hidden fields are not validated or saved either.
      *
      * @return array<string, array{label: string, icon: string, description: string, fields: array<string, array<string, mixed>>}>
      */
     public static function tabs(): array
     {
-        return array_filter(self::definitions(), fn (array $tab) => ! isset($tab['module']) || module_enabled($tab['module']));
+        $usable = fn (array $def) => ! isset($def['module']) || module_enabled($def['module']);
+        $tabs = array_filter(self::definitions(), $usable);
+        foreach ($tabs as $key => $tab) {
+            $tabs[$key]['fields'] = array_filter($tab['fields'], $usable);
+        }
+
+        return array_filter($tabs, fn (array $tab) => $tab['fields'] !== []);
     }
 
     /**
@@ -59,6 +66,7 @@ class SettingDefinitions
                 ],
             ],
             'seo' => [
+                'module' => 'pages',   // website settings: hidden when the website (Pages) is switched off
                 'label' => 'SEO', 'icon' => 'bi-search', 'description' => 'Default meta tags, analytics and search indexing.',
                 'fields' => [
                     'meta_title' => ['type' => 'text', 'label' => 'Default meta title', 'rules' => ['nullable', 'string', 'max:70'], 'span' => true],
@@ -82,6 +90,7 @@ class SettingDefinitions
                 ],
             ],
             'social' => [
+                'module' => 'pages',   // website settings: hidden when the website (Pages) is switched off
                 'label' => 'Social links', 'icon' => 'bi-share', 'description' => 'Shown in the website footer.',
                 'fields' => [
                     'social_facebook' => ['type' => 'url', 'label' => 'Facebook', 'rules' => ['nullable', 'url']],
@@ -124,8 +133,8 @@ class SettingDefinitions
             'languages' => [
                 'label' => 'Languages', 'icon' => 'bi-translate', 'description' => 'Website languages (pages, posts and menus can be translated) and admin panel languages (each user picks theirs in My profile).',
                 'fields' => [
-                    'default_locale' => ['type' => 'select', 'label' => 'Main language', 'rules' => ['required', 'in:'.implode(',', array_keys(config('starter.locales')))], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'default' => 'en', 'hint' => 'The language your content is written in first.'],
-                    'website_locales' => ['type' => 'checkboxes', 'label' => 'Also show the website in', 'rules' => ['nullable', 'array'], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'span' => true, 'hint' => 'A language switcher appears in the website header. Untranslated pages show in the main language.'],
+                    'default_locale' => ['module' => 'pages', 'type' => 'select', 'label' => 'Main language', 'rules' => ['required', 'in:'.implode(',', array_keys(config('starter.locales')))], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'default' => 'en', 'hint' => 'The language your content is written in first.'],
+                    'website_locales' => ['module' => 'pages', 'type' => 'checkboxes', 'label' => 'Also show the website in', 'rules' => ['nullable', 'array'], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'span' => true, 'hint' => 'A language switcher appears in the website header. Untranslated pages show in the main language.'],
                     'admin_default_locale' => ['type' => 'select', 'label' => 'Admin panel main language', 'rules' => ['required', 'in:'.implode(',', array_keys(config('starter.locales')))], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'default' => 'en', 'hint' => 'For users who have not picked a language, and for emails to them.'],
                     'admin_locales' => ['type' => 'checkboxes', 'label' => 'Admin panel also in', 'rules' => ['nullable', 'array'], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'span' => true, 'hint' => 'Each user picks theirs in My profile. Needs a translation file (lang/xx.json): php artisan lang:missing xx --write starts one.'],
                 ],
@@ -198,6 +207,7 @@ class SettingDefinitions
                 ],
             ],
             'headless' => [
+                'module' => 'pages',   // website settings: hidden when the website (Pages) is switched off
                 'label' => 'Headless', 'icon' => 'bi-diagram-3', 'description' => 'Using a separate website (React / Next.js on another domain) with this app as the CMS and API. Set FRONTEND_URL, FRONTEND_REVALIDATE_URL and FRONTEND_REVALIDATE_SECRET in .env first. Content API: /api/v1/content/… (see HEADLESS.md and API docs).',
                 'fields' => [
                     'headless_redirect' => ['type' => 'toggle', 'label' => 'Send website visitors to the frontend', 'rules' => ['boolean'], 'default' => false, 'span' => true, 'hint' => 'Pages on this domain redirect (301) to the same path on FRONTEND_URL, and robots.txt blocks indexing here. Admin panel, API and signed-in staff are not affected. Needs FRONTEND_URL.'],
@@ -219,6 +229,7 @@ class SettingDefinitions
                 ],
             ],
             'maintenance' => [
+                'module' => 'pages',   // website settings: hidden when the website (Pages) is switched off
                 'label' => 'Maintenance', 'icon' => 'bi-cone-striped', 'description' => 'Take the public website offline while you work on it.',
                 'fields' => [
                     'maintenance_mode' => ['type' => 'toggle', 'label' => 'Maintenance mode', 'rules' => ['boolean'], 'span' => true, 'hint' => 'Visitors see a "back soon" page. Signed-in staff can still browse the site.'],

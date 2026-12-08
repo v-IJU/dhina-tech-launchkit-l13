@@ -159,6 +159,10 @@ docker compose exec app php artisan test
         (migration, skipped if the column exists), `SetUserLocale` middleware, `AdminLocales`, `lang:missing`
         command, `tests/Feature/AdminTranslatableTextTest.php` (fails on untranslated admin text).
         README_DEVELOPER §26b. After updating: `php artisan migrate`, `php artisan optimize:clear`.
+      - **Website settings follow the website (v1.5.1):** with the Pages module switched off (admin-only projects),
+        Settings hides SEO, Social links, Headless, Maintenance and the website language fields; they aren't
+        validated or saved either. A settings tab or a single field with `'module' => 'x'` only shows when module x
+        is on (`SettingDefinitions::tabs()`).
 14. **Headless (only if the website is a separate Next.js / React app):** add the `FRONTEND_*`, `CORS_ALLOWED_ORIGINS`, `CONTENT_API_CACHE` lines from `.env.example`, then follow `HEADLESS.md`. Test: `curl http://localhost:8080/api/v1/content/site`. Without `FRONTEND_URL` nothing changes.
 15. Going live? Follow `DEPLOY.md` (first install, HTTPS, backups to S3, launch checklist).
 16. Optional demo customers: `docker compose exec app php artisan db:seed --class="App\Modules\Customers\Database\Seeders\CustomerSeeder"`, then sign in at `/account/login` with `demo@customer.test` / `Secret#123`.
