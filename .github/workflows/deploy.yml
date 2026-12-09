@@ -125,7 +125,7 @@ jobs:
       # lk-deploy already rolls back by itself when its own health check fails;
       # this covers a failure AFTER a good deploy
       - name: Roll back if smoke test failed
-        if: steps.smoke.outcome == 'failure'
+        if: failure() && steps.smoke.outcome == 'failure'
         run: .github/scripts/ssm-deploy.sh prod rollback
 
   # Manual run: deploy any existing tag to production (rollback to an older release)
