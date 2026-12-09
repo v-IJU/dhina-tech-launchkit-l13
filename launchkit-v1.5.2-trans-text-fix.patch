@@ -1,0 +1,659 @@
+From 6f6b284a39b3e03db66344021b928b6549737b2a Mon Sep 17 00:00:00 2001
+From: LaunchKit <noreply@example.com>
+Date: Tue, 8 Dec 2026 07:50:32 +0000
+Subject: [PATCH] v1.5.2: trans_text() for labels from data (fixes
+ array-to-string crash after lang:publish)
+
+---
+ README_DEVELOPER.md                             |  3 +++
+ UPDATE.md                                       |  3 +++
+ app/Core/helpers.php                            | 17 +++++++++++++++++
+ .../Dashboard/Views/admin/index.blade.php       |  6 +++---
+ .../Integrations/Views/admin/index.blade.php    |  4 ++--
+ app/Modules/Pages/Views/admin/_block.blade.php  | 16 ++++++++--------
+ app/Modules/Pages/Views/admin/form.blade.php    |  2 +-
+ app/Modules/Roles/Views/admin/form.blade.php    |  8 ++++----
+ .../Roles/Views/admin/permissions.blade.php     |  2 +-
+ app/Modules/Saas/Views/admin/overview.blade.php |  4 ++--
+ app/Modules/Settings/Views/admin/edit.blade.php |  8 ++++----
+ app/Modules/Tickets/Views/admin/bot.blade.php   |  4 ++--
+ resources/views/components/admin/card.blade.php |  2 +-
+ .../views/components/admin/datatable.blade.php  |  6 +++---
+ .../components/admin/datatable/footer.blade.php |  2 +-
+ .../admin/datatable/row-actions.blade.php       |  2 +-
+ .../components/admin/delete-button.blade.php    |  2 +-
+ .../views/components/admin/empty.blade.php      |  2 +-
+ .../components/admin/form/checkbox.blade.php    |  2 +-
+ .../components/admin/form/editor.blade.php      |  2 +-
+ .../views/components/admin/form/image.blade.php |  2 +-
+ .../views/components/admin/form/input.blade.php |  2 +-
+ .../views/components/admin/form/media.blade.php |  2 +-
+ .../components/admin/form/select.blade.php      |  4 ++--
+ .../components/admin/form/textarea.blade.php    |  2 +-
+ .../components/admin/page-header.blade.php      |  6 +++---
+ .../components/admin/restore-button.blade.php   |  2 +-
+ .../views/components/admin/search.blade.php     |  2 +-
+ resources/views/layouts/admin.blade.php         | 12 ++++++------
+ tests/Feature/AdminLanguagesTest.php            | 17 +++++++++++++++++
+ 30 files changed, 94 insertions(+), 54 deletions(-)
+
+diff --git a/README_DEVELOPER.md b/README_DEVELOPER.md
+index 1ab2266..1621cd8 100644
+--- a/README_DEVELOPER.md
++++ b/README_DEVELOPER.md
+@@ -2165,6 +2165,9 @@ ### 26b.3 Rules when you write admin code
+ throw ValidationException::withMessages(['email' => __('That email is taken.')]);
+ ```
+ 
++- Translating a **value** (a label from config, a menu item, an option, a component prop)? Use
++  `trans_text($label)`, not `__($label)`: once `lang/en/*.php` exist, `__('auth')` returns the whole `auth.php`
++  array and the page crashes. `trans_text()` always returns text (the original if there's no translation).
+ - Write the English text as the key. Never build sentences from pieces: word order differs per language.
+ - Dates shown to users: `->translatedFormat('d M Y')` (month names follow the language).
+ - Text that must never change (brand names, codes) needs nothing; `{{ 'Text' }}` also leaves it as is.
+diff --git a/UPDATE.md b/UPDATE.md
+index e69ceaf..edb2895 100644
+--- a/UPDATE.md
++++ b/UPDATE.md
+@@ -163,6 +163,9 @@ ## 4. After the update
+         Settings hides SEO, Social links, Headless, Maintenance and the website language fields; they aren't
+         validated or saved either. A settings tab or a single field with `'module' => 'x'` only shows when module x
+         is on (`SettingDefinitions::tabs()`).
++      - **Fix (v1.5.2):** after `php artisan lang:publish`, pages could crash with "htmlspecialchars(): Argument #1
++        must be of type string, array given" when a label matched a language file name (Activity → filter option
++        `auth`). Labels from data now go through the new `trans_text()` helper, which always returns text.
+ 14. **Headless (only if the website is a separate Next.js / React app):** add the `FRONTEND_*`, `CORS_ALLOWED_ORIGINS`, `CONTENT_API_CACHE` lines from `.env.example`, then follow `HEADLESS.md`. Test: `curl http://localhost:8080/api/v1/content/site`. Without `FRONTEND_URL` nothing changes.
+ 15. Going live? Follow `DEPLOY.md` (first install, HTTPS, backups to S3, launch checklist).
+ 16. Optional demo customers: `docker compose exec app php artisan db:seed --class="App\Modules\Customers\Database\Seeders\CustomerSeeder"`, then sign in at `/account/login` with `demo@customer.test` / `Secret#123`.
+diff --git a/app/Core/helpers.php b/app/Core/helpers.php
+index a723e2c..80f01fc 100644
+--- a/app/Core/helpers.php
++++ b/app/Core/helpers.php
+@@ -84,3 +84,20 @@ function absolute_url(?string $url): ?string
+         return preg_match('#^(https?:)?//#i', $url) ? $url : url($url);
+     }
+ }
++
++if (! function_exists('trans_text')) {
++    /**
++     * Translate a label that comes from data or config (menu labels, option labels, component props).
++     * Unlike __(), always returns text: __('auth') would return the whole lang/en/auth.php array.
++     * Non-strings (null, HtmlString…) and untranslated texts come back unchanged.
++     */
++    function trans_text(mixed $value, array $replace = []): mixed
++    {
++        if (! is_string($value) || $value === '') {
++            return $value;
++        }
++        $translated = __($value, $replace);
++
++        return is_string($translated) ? $translated : $value;
++    }
++}
+diff --git a/app/Modules/Dashboard/Views/admin/index.blade.php b/app/Modules/Dashboard/Views/admin/index.blade.php
+index 1260cc6..ddc0cfb 100644
+--- a/app/Modules/Dashboard/Views/admin/index.blade.php
++++ b/app/Modules/Dashboard/Views/admin/index.blade.php
+@@ -14,7 +14,7 @@
+                     <span class="stat-icon" style="background: {{ $stat['color'] }}"><i
+                             class="bi {{ $stat['icon'] }}"></i></span>
+                     <div class="d-flex flex-column min-w-0">
+-                        <span class="text-secondary small fw-medium">{{ __($stat['label']) }}</span>
++                        <span class="text-secondary small fw-medium">{{ trans_text($stat['label']) }}</span>
+                         <span class="stat-value">{{ number_format($stat['value']) }}</span>
+                         <span><span class="badge badge-soft-{{ $stat['tone'] }}">{{ $stat['note'] }}</span></span>
+                     </div>
+@@ -37,7 +37,7 @@ class="nav-link py-1 {{ $range === $r ? 'active' : '' }}">{{ __(':rD', ['r' => $
+                 <div class="d-flex gap-4 mb-3">
+                     @foreach ($chart['series'] as $series)
+                         <div>
+-                            <div class="small text-secondary">{{ __($series['label']) }}</div>
++                            <div class="small text-secondary">{{ trans_text($series['label']) }}</div>
+                             <div class="fs-5 fw-bold">{{ number_format(array_sum($series['values'])) }}</div>
+                         </div>
+                     @endforeach
+@@ -238,7 +238,7 @@ class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center gap
+                                 <span
+                                     class="d-flex align-items-center justify-content-center rounded-3 bg-{{ $action['tone'] }}-subtle text-{{ $action['tone'] }}-emphasis"
+                                     style="width: 36px; height: 36px"><i class="bi {{ $action['icon'] }}"></i></span>
+-                                <span class="small">{{ __($action['label']) }}</span>
++                                <span class="small">{{ trans_text($action['label']) }}</span>
+                             </a>
+                         </div>
+                     @endforeach
+diff --git a/app/Modules/Integrations/Views/admin/index.blade.php b/app/Modules/Integrations/Views/admin/index.blade.php
+index 1a403df..fc238d9 100644
+--- a/app/Modules/Integrations/Views/admin/index.blade.php
++++ b/app/Modules/Integrations/Views/admin/index.blade.php
+@@ -61,12 +61,12 @@ class="bi bi-exclamation-circle me-1"></i> {{ __('One-click connect not set up:
+                             <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-body-tertiary"
+                                 style="width: 44px; height: 44px"><i class="bi {{ $provider['icon'] }} fs-4"></i></span>
+                             <div>
+-                                <h2 class="h6 fw-bold mb-0">{{ __($provider['label']) }}</h2>
++                                <h2 class="h6 fw-bold mb-0">{{ trans_text($provider['label']) }}</h2>
+                                 <small
+                                     class="text-secondary">{{ __(':key connected', ['key' => ($integrations[$key] ?? collect())->count()]) }}</small>
+                             </div>
+                         </div>
+-                        <p class="small text-secondary flex-fill">{{ __($provider['description']) }}</p>
++                        <p class="small text-secondary flex-fill">{{ trans_text($provider['description']) }}</p>
+                         @can('integrations.manage')
+                             @if ($provider['oauth'])
+                                 @if ($available)
+diff --git a/app/Modules/Pages/Views/admin/_block.blade.php b/app/Modules/Pages/Views/admin/_block.blade.php
+index 6077e74..2c7147f 100644
+--- a/app/Modules/Pages/Views/admin/_block.blade.php
++++ b/app/Modules/Pages/Views/admin/_block.blade.php
+@@ -9,8 +9,8 @@
+             <i class="bi bi-grip-vertical drag-handle fs-5" title="{{ __('Drag to reorder') }}"></i>
+             <span class="block-icon"><i class="bi {{ $def['icon'] }}"></i></span>
+             <div class="min-w-0">
+-                <div class="fw-semibold"><span data-block-number>1</span>. {{ __($def['label']) }}</div>
+-                <small class="text-secondary d-block text-truncate">{{ __($def['description']) }}</small>
++                <div class="fw-semibold"><span data-block-number>1</span>. {{ trans_text($def['label']) }}</div>
++                <small class="text-secondary d-block text-truncate">{{ trans_text($def['description']) }}</small>
+             </div>
+         </div>
+         <div class="d-flex gap-1">
+@@ -41,7 +41,7 @@ class="bi bi-chevron-expand"></i></button>
+                     <div class="{{ $wide ? 'col-12' : 'col-md-6' }}">
+                         @switch($field['type'])
+                             @case('editor')
+-                                <label class="form-label" for="{{ $id }}">{{ __($field['label']) }}</label>
++                                <label class="form-label" for="{{ $id }}">{{ trans_text($field['label']) }}</label>
+                                 <input type="hidden" id="{{ $id }}" name="{{ $fieldName }}"
+                                     value="{{ $value }}">
+                                 <trix-editor input="{{ $id }}" class="form-control trix-content"
+@@ -49,12 +49,12 @@ class="bi bi-chevron-expand"></i></button>
+                             @break
+ 
+                             @case('textarea')
+-                                <label class="form-label" for="{{ $id }}">{{ __($field['label']) }}</label>
++                                <label class="form-label" for="{{ $id }}">{{ trans_text($field['label']) }}</label>
+                                 <textarea id="{{ $id }}" name="{{ $fieldName }}" rows="3" class="form-control">{{ $value }}</textarea>
+                             @break
+ 
+                             @case('select')
+-                                <label class="form-label" for="{{ $id }}">{{ __($field['label']) }}</label>
++                                <label class="form-label" for="{{ $id }}">{{ trans_text($field['label']) }}</label>
+                                 <select id="{{ $id }}" name="{{ $fieldName }}" class="form-select">
+                                     @foreach ($field['options'] as $optValue => $optLabel)
+                                         <option value="{{ $optValue }}" @selected((string) $value === (string) $optValue)>{{ $optLabel }}
+@@ -69,7 +69,7 @@ class="bi bi-chevron-expand"></i></button>
+                                     <input class="form-check-input" type="checkbox" role="switch" id="{{ $id }}"
+                                         name="{{ $fieldName }}" value="1" @checked($value)>
+                                     <label class="form-check-label"
+-                                        for="{{ $id }}">{{ __($field['label']) }}</label>
++                                        for="{{ $id }}">{{ trans_text($field['label']) }}</label>
+                                 </div>
+                             @break
+ 
+@@ -78,14 +78,14 @@ class="bi bi-chevron-expand"></i></button>
+                             @break
+ 
+                             @default
+-                                <label class="form-label" for="{{ $id }}">{{ __($field['label']) }}</label>
++                                <label class="form-label" for="{{ $id }}">{{ trans_text($field['label']) }}</label>
+                                 <input
+                                     type="{{ $field['type'] === 'number' ? 'number' : ($field['type'] === 'url' ? 'url' : 'text') }}"
+                                     id="{{ $id }}" name="{{ $fieldName }}" value="{{ $value }}"
+                                     class="form-control">
+                         @endswitch
+                         @if (!empty($field['hint']))
+-                            <div class="form-text">{{ __($field['hint']) }}</div>
++                            <div class="form-text">{{ trans_text($field['hint']) }}</div>
+                         @endif
+                     </div>
+                 @endforeach
+diff --git a/app/Modules/Pages/Views/admin/form.blade.php b/app/Modules/Pages/Views/admin/form.blade.php
+index 66ce164..9607fb9 100644
+--- a/app/Modules/Pages/Views/admin/form.blade.php
++++ b/app/Modules/Pages/Views/admin/form.blade.php
+@@ -68,7 +68,7 @@ class="bi bi-eye me-1"></i> {{ __('View page') }}</a>
+                                     class="btn btn-outline-secondary w-100 text-start d-flex align-items-center gap-2"
+                                     data-add-block="{{ $type }}">
+                                     <i class="bi {{ $def['icon'] }}"></i><span
+-                                        class="small text-truncate">{{ __($def['label']) }}</span>
++                                        class="small text-truncate">{{ trans_text($def['label']) }}</span>
+                                 </button>
+                             </div>
+                         @endforeach
+diff --git a/app/Modules/Roles/Views/admin/form.blade.php b/app/Modules/Roles/Views/admin/form.blade.php
+index 555e5c5..b43c21f 100644
+--- a/app/Modules/Roles/Views/admin/form.blade.php
++++ b/app/Modules/Roles/Views/admin/form.blade.php
+@@ -84,8 +84,8 @@ class="text-secondary fs-6 fw-normal">/ {{ $total }}</small></span></div>
+                                             <th><label class="d-flex align-items-center gap-2"
+                                                     style="cursor: pointer"><input type="checkbox"
+                                                         class="form-check-input m-0" data-col-toggle="{{ $action }}"
+-                                                        aria-label="{{ __('Grant :action on every module', ['action' => __(ucfirst($action))]) }}">
+-                                                    {{ __(ucfirst($action)) }}</label></th>
++                                                        aria-label="{{ __('Grant :action on every module', ['action' => trans_text(ucfirst($action))]) }}">
++                                                    {{ trans_text(ucfirst($action)) }}</label></th>
+                                         @endforeach
+                                         <th>{{ __('All') }}</th>
+                                     </tr>
+@@ -94,7 +94,7 @@ class="form-check-input m-0" data-col-toggle="{{ $action }}"
+                                     @foreach ($resources as $resource)
+                                         <tr data-row>
+                                             <td>
+-                                                <div class="fw-semibold">{{ __($resource['label']) }}</div><code
++                                                <div class="fw-semibold">{{ trans_text($resource['label']) }}</div><code
+                                                     class="text-secondary">{{ $resource['key'] }}.*</code>
+                                             </td>
+                                             @foreach ($actions as $action)
+@@ -112,7 +112,7 @@ class="text-secondary">{{ $resource['key'] }}.*</code>
+                                                 </td>
+                                             @endforeach
+                                             <td><input type="checkbox" class="form-check-input m-0" data-row-toggle
+-                                                    aria-label="{{ __('All permissions for :module', ['module' => __($resource['label'])]) }}">
++                                                    aria-label="{{ __('All permissions for :module', ['module' => trans_text($resource['label'])]) }}">
+                                             </td>
+                                         </tr>
+                                     @endforeach
+diff --git a/app/Modules/Roles/Views/admin/permissions.blade.php b/app/Modules/Roles/Views/admin/permissions.blade.php
+index d75b82c..05391b9 100644
+--- a/app/Modules/Roles/Views/admin/permissions.blade.php
++++ b/app/Modules/Roles/Views/admin/permissions.blade.php
+@@ -21,7 +21,7 @@ class="badge badge-soft-primary">{{ __(':value permissions', ['value' => $total]
+                         <tbody>
+                             @foreach ($rows as $row)
+                                 <tr>
+-                                    <td class="fw-semibold text-nowrap">{{ __($row['label']) }}</td>
++                                    <td class="fw-semibold text-nowrap">{{ trans_text($row['label']) }}</td>
+                                     <td>
+                                         <div class="d-flex flex-wrap gap-1">
+                                             @foreach ($row['permissions'] as $perm)
+diff --git a/app/Modules/Saas/Views/admin/overview.blade.php b/app/Modules/Saas/Views/admin/overview.blade.php
+index 3053fae..fff3bdd 100644
+--- a/app/Modules/Saas/Views/admin/overview.blade.php
++++ b/app/Modules/Saas/Views/admin/overview.blade.php
+@@ -28,9 +28,9 @@
+                     <span class="stat-icon" style="background: {{ ['#2563eb', '#16a34a', '#7c3aed', '#ea580c'][$i] }}"><i
+                             class="bi {{ $stat['icon'] }}"></i></span>
+                     <div class="d-flex flex-column min-w-0">
+-                        <span class="text-secondary small fw-medium">{{ __($stat['label']) }}</span>
++                        <span class="text-secondary small fw-medium">{{ trans_text($stat['label']) }}</span>
+                         <span class="stat-value">{{ $stat['value'] }}</span>
+-                        <span class="small text-secondary">{{ __($stat['hint']) }}</span>
++                        <span class="small text-secondary">{{ trans_text($stat['hint']) }}</span>
+                     </div>
+                 </div>
+             </div>
+diff --git a/app/Modules/Settings/Views/admin/edit.blade.php b/app/Modules/Settings/Views/admin/edit.blade.php
+index 3bad8b9..44aa559 100644
+--- a/app/Modules/Settings/Views/admin/edit.blade.php
++++ b/app/Modules/Settings/Views/admin/edit.blade.php
+@@ -10,7 +10,7 @@
+                     @foreach ($tabs as $key => $t)
+                         <a href="{{ route('admin.settings.edit', ['tab' => $key]) }}"
+                             class="list-group-item {{ $tab === $key ? 'active' : '' }}"><i class="bi {{ $t['icon'] }}"></i>
+-                            {{ __($t['label']) }}</a>
++                            {{ trans_text($t['label']) }}</a>
+                     @endforeach
+                 </div>
+             </div>
+@@ -25,7 +25,7 @@ class="list-group-item {{ $tab === $key ? 'active' : '' }}"><i class="bi {{ $t['
+                             @php
+                                 $value = $values[$key] ?? null;
+                                 $col = !empty($field['span']) ? 'col-12' : 'col-md-6';
+-                                $hint = isset($field['hint']) ? __($field['hint']) : null;
++                                $hint = isset($field['hint']) ? trans_text($field['hint']) : null;
+                             @endphp
+                             @switch($field['type'])
+                                 @case('textarea')
+@@ -41,7 +41,7 @@ class="list-group-item {{ $tab === $key ? 'active' : '' }}"><i class="bi {{ $t['
+                                 @case('checkboxes')
+                                     @php $checked = array_filter(explode(',', (string) (is_array(old($key)) ? implode(',', old($key)) : $value))); @endphp
+                                     <div class="{{ $col }}">
+-                                        <span class="form-label d-block">{{ __($field['label']) }}</span>
++                                        <span class="form-label d-block">{{ trans_text($field['label']) }}</span>
+                                         <div class="d-flex flex-wrap gap-2">
+                                             @foreach ($field['options'] as $optValue => $optLabel)
+                                                 <input type="checkbox" class="btn-check" name="{{ $key }}[]"
+@@ -66,7 +66,7 @@ class="list-group-item {{ $tab === $key ? 'active' : '' }}"><i class="bi {{ $t['
+ 
+                                 @case('color')
+                                     <div class="{{ $col }}">
+-                                        <span class="form-label d-block">{{ __($field['label']) }}</span>
++                                        <span class="form-label d-block">{{ trans_text($field['label']) }}</span>
+                                         <div class="d-flex gap-2">
+                                             @foreach ($colors as $color)
+                                                 <input type="radio" class="btn-check" name="{{ $key }}"
+diff --git a/app/Modules/Tickets/Views/admin/bot.blade.php b/app/Modules/Tickets/Views/admin/bot.blade.php
+index 2e2b5d4..1b6baff 100644
+--- a/app/Modules/Tickets/Views/admin/bot.blade.php
++++ b/app/Modules/Tickets/Views/admin/bot.blade.php
+@@ -203,8 +203,8 @@ class="bi bi-info-circle me-1"></i>{{ __('No buttons yet:context. :context2 Star
+                                         <input type="hidden" name="context" value="{{ $context }}">
+                                         <button class="btn btn-outline-secondary text-start w-100 h-100 p-3">
+                                             <i class="bi bi-{{ $template['icon'] }} text-primary me-1"></i> <span
+-                                                class="fw-semibold">{{ __($template['title']) }}</span>
+-                                            <small class="d-block text-secondary mt-1">{{ __($template['text']) }}</small>
++                                                class="fw-semibold">{{ trans_text($template['title']) }}</span>
++                                            <small class="d-block text-secondary mt-1">{{ trans_text($template['text']) }}</small>
+                                         </button>
+                                     </form>
+                                 </div>
+diff --git a/resources/views/components/admin/card.blade.php b/resources/views/components/admin/card.blade.php
+index d3359bf..7d00e02 100644
+--- a/resources/views/components/admin/card.blade.php
++++ b/resources/views/components/admin/card.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['title', 'subtitle'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/datatable.blade.php b/resources/views/components/admin/datatable.blade.php
+index 78fa23a..ee0e6f4 100644
+--- a/resources/views/components/admin/datatable.blade.php
++++ b/resources/views/components/admin/datatable.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['search'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+@@ -54,13 +54,13 @@ class="badge badge-soft-secondary">{{ $table->trashCount() }}</span>
+             @foreach ($table->filters() as $name => $filter)
+                 <div>
+                     <label class="form-label small text-secondary mb-1"
+-                        for="dt_{{ $name }}">{{ __($filter['label']) }}</label>
++                        for="dt_{{ $name }}">{{ trans_text($filter['label']) }}</label>
+                     <select name="{{ $name }}" id="dt_{{ $name }}" class="form-select"
+                         style="min-width: 130px" data-datatable-filter>
+                         <option value="">{{ __('All') }}</option>
+                         @foreach ($filter['options'] as $value => $label)
+                             <option value="{{ $value }}" @selected((string) $filter['value'] === (string) $value)>
+-                                {{ is_string($label) ? __($label) : $label }}
++                                {{ trans_text($label) }}
+                             </option>
+                         @endforeach
+                     </select>
+diff --git a/resources/views/components/admin/datatable/footer.blade.php b/resources/views/components/admin/datatable/footer.blade.php
+index 5a9fcac..f2205af 100644
+--- a/resources/views/components/admin/datatable/footer.blade.php
++++ b/resources/views/components/admin/datatable/footer.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['label'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/datatable/row-actions.blade.php b/resources/views/components/admin/datatable/row-actions.blade.php
+index ad789e5..05a5d9c 100644
+--- a/resources/views/components/admin/datatable/row-actions.blade.php
++++ b/resources/views/components/admin/datatable/row-actions.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['label'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/delete-button.blade.php b/resources/views/components/admin/delete-button.blade.php
+index 91933dd..ce55308 100644
+--- a/resources/views/components/admin/delete-button.blade.php
++++ b/resources/views/components/admin/delete-button.blade.php
+@@ -9,7 +9,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['confirm', 'body', 'label', 'button'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/empty.blade.php b/resources/views/components/admin/empty.blade.php
+index 974dd76..021d80e 100644
+--- a/resources/views/components/admin/empty.blade.php
++++ b/resources/views/components/admin/empty.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['message'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/form/checkbox.blade.php b/resources/views/components/admin/form/checkbox.blade.php
+index 91f06d2..7b79583 100644
+--- a/resources/views/components/admin/form/checkbox.blade.php
++++ b/resources/views/components/admin/form/checkbox.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['label', 'hint'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/form/editor.blade.php b/resources/views/components/admin/form/editor.blade.php
+index 294c6b2..4f33466 100644
+--- a/resources/views/components/admin/form/editor.blade.php
++++ b/resources/views/components/admin/form/editor.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['label', 'hint'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/form/image.blade.php b/resources/views/components/admin/form/image.blade.php
+index e837908..f814595 100644
+--- a/resources/views/components/admin/form/image.blade.php
++++ b/resources/views/components/admin/form/image.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['label', 'hint'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/form/input.blade.php b/resources/views/components/admin/form/input.blade.php
+index 35348c9..53856c2 100644
+--- a/resources/views/components/admin/form/input.blade.php
++++ b/resources/views/components/admin/form/input.blade.php
+@@ -12,7 +12,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['label', 'hint'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/form/media.blade.php b/resources/views/components/admin/form/media.blade.php
+index 79ecfea..680c79d 100644
+--- a/resources/views/components/admin/form/media.blade.php
++++ b/resources/views/components/admin/form/media.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['label', 'hint'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/form/select.blade.php b/resources/views/components/admin/form/select.blade.php
+index af1e189..6b4b8d3 100644
+--- a/resources/views/components/admin/form/select.blade.php
++++ b/resources/views/components/admin/form/select.blade.php
+@@ -12,10 +12,10 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['label', 'hint', 'placeholder'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+-    $options = collect($options)->map(fn($o) => is_string($o) ? __($o) : $o)->all();
++    $options = collect($options)->map(fn($o) => trans_text($o))->all();
+ @endphp
+ {{-- options: ['value' => 'Label'] --}}
+ @php
+diff --git a/resources/views/components/admin/form/textarea.blade.php b/resources/views/components/admin/form/textarea.blade.php
+index 2adba44..7f2f71f 100644
+--- a/resources/views/components/admin/form/textarea.blade.php
++++ b/resources/views/components/admin/form/textarea.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['label', 'hint'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/page-header.blade.php b/resources/views/components/admin/page-header.blade.php
+index 927b846..07d2329 100644
+--- a/resources/views/components/admin/page-header.blade.php
++++ b/resources/views/components/admin/page-header.blade.php
+@@ -6,7 +6,7 @@
+ --}}
+ @php
+     // Title and breadcrumbs are translated here, so every page header is translated (lang/xx.json).
+-    $title = __($title);
++    $title = trans_text($title);
+ @endphp
+ @section('title', $title)
+ <div class="page-header">
+@@ -18,9 +18,9 @@ class="text-secondary text-decoration-none">{{ __('Home') }}</a></li>
+                 @foreach ($breadcrumbs as $label => $url)
+                     @if (is_string($label))
+                         <li class="breadcrumb-item"><a href="{{ $url }}"
+-                                class="text-secondary text-decoration-none">{{ __($label) }}</a></li>
++                                class="text-secondary text-decoration-none">{{ trans_text($label) }}</a></li>
+                     @else
+-                        <li class="breadcrumb-item text-secondary">{{ is_string($url) ? __($url) : $url }}</li>
++                        <li class="breadcrumb-item text-secondary">{{ trans_text($url) }}</li>
+                     @endif
+                 @endforeach
+             </ol>
+diff --git a/resources/views/components/admin/restore-button.blade.php b/resources/views/components/admin/restore-button.blade.php
+index 87c5d8d..66d3d5e 100644
+--- a/resources/views/components/admin/restore-button.blade.php
++++ b/resources/views/components/admin/restore-button.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['label'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/components/admin/search.blade.php b/resources/views/components/admin/search.blade.php
+index dd56767..fcaa66e 100644
+--- a/resources/views/components/admin/search.blade.php
++++ b/resources/views/components/admin/search.blade.php
+@@ -3,7 +3,7 @@
+     // Text props are translated here, so every screen using this component is translated (lang/xx.json).
+     foreach (['placeholder'] as $__prop) {
+         if (isset($$__prop) && is_string($$__prop) && $$__prop !== '') {
+-            $$__prop = __($$__prop);
++            $$__prop = trans_text($$__prop);
+         }
+     }
+ @endphp
+diff --git a/resources/views/layouts/admin.blade.php b/resources/views/layouts/admin.blade.php
+index bed7127..41fc766 100644
+--- a/resources/views/layouts/admin.blade.php
++++ b/resources/views/layouts/admin.blade.php
+@@ -64,7 +64,7 @@
+             <nav class="sidebar-nav">
+                 @foreach ($sidebar as $group)
+                     <div data-group="{{ $group['title'] }}">
+-                        <div class="nav-group-title">{{ __($group['title']) }}</div>
++                        <div class="nav-group-title">{{ trans_text($group['title']) }}</div>
+                         @foreach ($group['items'] as $item)
+                             @if ($item['children'])
+                                 @php
+@@ -76,25 +76,25 @@
+                                 @endphp
+                                 <button class="nav-link-app {{ $open ? 'parent-active' : '' }}" type="button"
+                                     data-bs-toggle="collapse" data-bs-target="#{{ $collapseId }}"
+-                                    aria-expanded="{{ $open ? 'true' : 'false' }}" title="{{ __($item['label']) }}">
++                                    aria-expanded="{{ $open ? 'true' : 'false' }}" title="{{ trans_text($item['label']) }}">
+                                     <i class="bi {{ $item['icon'] }}"></i>
+-                                    <span class="label">{{ __($item['label']) }}</span>
++                                    <span class="label">{{ trans_text($item['label']) }}</span>
+                                     <i class="bi bi-chevron-right caret"></i>
+                                 </button>
+                                 <div class="collapse nav-children {{ $open ? 'show' : '' }}" id="{{ $collapseId }}">
+                                     @foreach ($item['children'] as $child)
+                                         <a href="{{ route($child['route']) }}"
+-                                            class="nav-child {{ $activeChild === $child ? 'active' : '' }}">{{ __($child['label']) }}</a>
++                                            class="nav-child {{ $activeChild === $child ? 'active' : '' }}">{{ trans_text($child['label']) }}</a>
+                                     @endforeach
+                                 </div>
+                             @else
+                                 @php $isActive = $item['active'] && request()->routeIs($item['active']); @endphp
+                                 <a href="{{ $item['route'] ? route($item['route']) : $item['url'] }}"
+-                                    title="{{ __($item['label']) }}"
++                                    title="{{ trans_text($item['label']) }}"
+                                     class="nav-link-app {{ $isActive ? 'active' : '' }}"
+                                     @if ($isActive) aria-current="page" @endif>
+                                     <i class="bi {{ $item['icon'] }}"></i>
+-                                    <span class="label">{{ __($item['label']) }}</span>
++                                    <span class="label">{{ trans_text($item['label']) }}</span>
+                                     @if ($item['key'] === 'inbox' && ($unreadMessages = \App\Modules\Inbox\Models\ContactMessage::unread()->count()))
+                                         <span class="badge bg-danger rounded-pill">{{ $unreadMessages }}</span>
+                                     @endif
+diff --git a/tests/Feature/AdminLanguagesTest.php b/tests/Feature/AdminLanguagesTest.php
+index 528018f..f7af51b 100644
+--- a/tests/Feature/AdminLanguagesTest.php
++++ b/tests/Feature/AdminLanguagesTest.php
+@@ -5,6 +5,7 @@
+ use App\Core\Localization\AdminLocales;
+ use App\Core\Settings\SettingsRepository;
+ use App\Models\User;
++use Illuminate\Support\Facades\Blade;
+ use Illuminate\Support\Facades\File;
+ use Tests\TestCase;
+ 
+@@ -70,6 +71,22 @@ public function test_right_to_left_languages_flip_the_layout(): void
+         $this->actingAs($admin)->get($this->admin(''))->assertOk()->assertSee('dir="rtl"', false);
+     }
+ 
++    public function test_labels_that_match_a_language_file_name_still_render(): void
++    {
++        // After `php artisan lang:publish`, __('auth') returns the whole lang/en/auth.php array.
++        app('translator')->addLines(['auth.failed' => 'These credentials do not match our records.'], 'en');
++        $this->assertIsArray(__('auth'));
++        $this->assertSame('auth', trans_text('auth'));
++        $this->assertNull(trans_text(null));
++
++        // Activity log named "auth" (sign-ins) appears as a filter option: the page used to crash here.
++        activity('auth')->log('Signed in');
++        $this->actingAs($this->superAdmin())->get($this->admin('activity'))->assertOk();
++
++        $html = Blade::render('<x-admin.form.select name="x" label="auth" :options="[\'a\' => \'auth\']" />');
++        $this->assertStringContainsString('>auth<', preg_replace('/\s+/', '', $html));
++    }
++
+     public function test_lang_missing_lists_and_writes_untranslated_texts(): void
+     {
+         $file = lang_path('zz.json');
+-- 
+2.43.0
+

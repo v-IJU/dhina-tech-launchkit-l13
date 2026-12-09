@@ -1,0 +1,167 @@
+From 85d3f35042d825e9404a86a96c9d3f861abe8c35 Mon Sep 17 00:00:00 2001
+From: LaunchKit <noreply@example.com>
+Date: Tue, 8 Dec 2026 07:41:26 +0000
+Subject: [PATCH] v1.5.1: website settings follow the Pages module
+
+---
+ UPDATE.md                                     |  4 ++
+ .../Settings/Support/SettingDefinitions.php   | 21 +++++--
+ tests/Feature/SettingsWebsiteTabsTest.php     | 59 +++++++++++++++++++
+ 3 files changed, 79 insertions(+), 5 deletions(-)
+ create mode 100644 tests/Feature/SettingsWebsiteTabsTest.php
+
+diff --git a/UPDATE.md b/UPDATE.md
+index 95be670..e69ceaf 100644
+--- a/UPDATE.md
++++ b/UPDATE.md
+@@ -159,6 +159,10 @@ ## 4. After the update
+         (migration, skipped if the column exists), `SetUserLocale` middleware, `AdminLocales`, `lang:missing`
+         command, `tests/Feature/AdminTranslatableTextTest.php` (fails on untranslated admin text).
+         README_DEVELOPER §26b. After updating: `php artisan migrate`, `php artisan optimize:clear`.
++      - **Website settings follow the website (v1.5.1):** with the Pages module switched off (admin-only projects),
++        Settings hides SEO, Social links, Headless, Maintenance and the website language fields; they aren't
++        validated or saved either. A settings tab or a single field with `'module' => 'x'` only shows when module x
++        is on (`SettingDefinitions::tabs()`).
+ 14. **Headless (only if the website is a separate Next.js / React app):** add the `FRONTEND_*`, `CORS_ALLOWED_ORIGINS`, `CONTENT_API_CACHE` lines from `.env.example`, then follow `HEADLESS.md`. Test: `curl http://localhost:8080/api/v1/content/site`. Without `FRONTEND_URL` nothing changes.
+ 15. Going live? Follow `DEPLOY.md` (first install, HTTPS, backups to S3, launch checklist).
+ 16. Optional demo customers: `docker compose exec app php artisan db:seed --class="App\Modules\Customers\Database\Seeders\CustomerSeeder"`, then sign in at `/account/login` with `demo@customer.test` / `Secret#123`.
+diff --git a/app/Modules/Settings/Support/SettingDefinitions.php b/app/Modules/Settings/Support/SettingDefinitions.php
+index a05e7bb..f29469d 100644
+--- a/app/Modules/Settings/Support/SettingDefinitions.php
++++ b/app/Modules/Settings/Support/SettingDefinitions.php
+@@ -18,14 +18,21 @@ class SettingDefinitions
+     public const COLORS = ['#2563eb', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#0891b2', '#0f172a'];
+ 
+     /**
+-     * Tabs shown in this context: a tab with a "module" key only appears when that module can be used here
+-     * (e.g. Customers in a tenant, Billing and Monitoring in your SaaS console).
++     * Tabs shown in this context: a tab (or a single field) with a "module" key only appears when that module can
++     * be used here (e.g. Customers in a tenant, Billing and Monitoring in your SaaS console, website settings only
++     * with the Pages module). Hidden fields are not validated or saved either.
+      *
+      * @return array<string, array{label: string, icon: string, description: string, fields: array<string, array<string, mixed>>}>
+      */
+     public static function tabs(): array
+     {
+-        return array_filter(self::definitions(), fn (array $tab) => ! isset($tab['module']) || module_enabled($tab['module']));
++        $usable = fn (array $def) => ! isset($def['module']) || module_enabled($def['module']);
++        $tabs = array_filter(self::definitions(), $usable);
++        foreach ($tabs as $key => $tab) {
++            $tabs[$key]['fields'] = array_filter($tab['fields'], $usable);
++        }
++
++        return array_filter($tabs, fn (array $tab) => $tab['fields'] !== []);
+     }
+ 
+     /**
+@@ -59,6 +66,7 @@ public static function definitions(): array
+                 ],
+             ],
+             'seo' => [
++                'module' => 'pages',   // website settings: hidden when the website (Pages) is switched off
+                 'label' => 'SEO', 'icon' => 'bi-search', 'description' => 'Default meta tags, analytics and search indexing.',
+                 'fields' => [
+                     'meta_title' => ['type' => 'text', 'label' => 'Default meta title', 'rules' => ['nullable', 'string', 'max:70'], 'span' => true],
+@@ -82,6 +90,7 @@ public static function definitions(): array
+                 ],
+             ],
+             'social' => [
++                'module' => 'pages',   // website settings: hidden when the website (Pages) is switched off
+                 'label' => 'Social links', 'icon' => 'bi-share', 'description' => 'Shown in the website footer.',
+                 'fields' => [
+                     'social_facebook' => ['type' => 'url', 'label' => 'Facebook', 'rules' => ['nullable', 'url']],
+@@ -124,8 +133,8 @@ public static function definitions(): array
+             'languages' => [
+                 'label' => 'Languages', 'icon' => 'bi-translate', 'description' => 'Website languages (pages, posts and menus can be translated) and admin panel languages (each user picks theirs in My profile).',
+                 'fields' => [
+-                    'default_locale' => ['type' => 'select', 'label' => 'Main language', 'rules' => ['required', 'in:'.implode(',', array_keys(config('starter.locales')))], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'default' => 'en', 'hint' => 'The language your content is written in first.'],
+-                    'website_locales' => ['type' => 'checkboxes', 'label' => 'Also show the website in', 'rules' => ['nullable', 'array'], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'span' => true, 'hint' => 'A language switcher appears in the website header. Untranslated pages show in the main language.'],
++                    'default_locale' => ['module' => 'pages', 'type' => 'select', 'label' => 'Main language', 'rules' => ['required', 'in:'.implode(',', array_keys(config('starter.locales')))], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'default' => 'en', 'hint' => 'The language your content is written in first.'],
++                    'website_locales' => ['module' => 'pages', 'type' => 'checkboxes', 'label' => 'Also show the website in', 'rules' => ['nullable', 'array'], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'span' => true, 'hint' => 'A language switcher appears in the website header. Untranslated pages show in the main language.'],
+                     'admin_default_locale' => ['type' => 'select', 'label' => 'Admin panel main language', 'rules' => ['required', 'in:'.implode(',', array_keys(config('starter.locales')))], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'default' => 'en', 'hint' => 'For users who have not picked a language, and for emails to them.'],
+                     'admin_locales' => ['type' => 'checkboxes', 'label' => 'Admin panel also in', 'rules' => ['nullable', 'array'], 'options' => collect(config('starter.locales'))->map(fn ($l) => $l['name'].' ('.$l['native'].')')->all(), 'span' => true, 'hint' => 'Each user picks theirs in My profile. Needs a translation file (lang/xx.json): php artisan lang:missing xx --write starts one.'],
+                 ],
+@@ -198,6 +207,7 @@ public static function definitions(): array
+                 ],
+             ],
+             'headless' => [
++                'module' => 'pages',   // website settings: hidden when the website (Pages) is switched off
+                 'label' => 'Headless', 'icon' => 'bi-diagram-3', 'description' => 'Using a separate website (React / Next.js on another domain) with this app as the CMS and API. Set FRONTEND_URL, FRONTEND_REVALIDATE_URL and FRONTEND_REVALIDATE_SECRET in .env first. Content API: /api/v1/content/… (see HEADLESS.md and API docs).',
+                 'fields' => [
+                     'headless_redirect' => ['type' => 'toggle', 'label' => 'Send website visitors to the frontend', 'rules' => ['boolean'], 'default' => false, 'span' => true, 'hint' => 'Pages on this domain redirect (301) to the same path on FRONTEND_URL, and robots.txt blocks indexing here. Admin panel, API and signed-in staff are not affected. Needs FRONTEND_URL.'],
+@@ -219,6 +229,7 @@ public static function definitions(): array
+                 ],
+             ],
+             'maintenance' => [
++                'module' => 'pages',   // website settings: hidden when the website (Pages) is switched off
+                 'label' => 'Maintenance', 'icon' => 'bi-cone-striped', 'description' => 'Take the public website offline while you work on it.',
+                 'fields' => [
+                     'maintenance_mode' => ['type' => 'toggle', 'label' => 'Maintenance mode', 'rules' => ['boolean'], 'span' => true, 'hint' => 'Visitors see a "back soon" page. Signed-in staff can still browse the site.'],
+diff --git a/tests/Feature/SettingsWebsiteTabsTest.php b/tests/Feature/SettingsWebsiteTabsTest.php
+new file mode 100644
+index 0000000..b4bd776
+--- /dev/null
++++ b/tests/Feature/SettingsWebsiteTabsTest.php
+@@ -0,0 +1,59 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Core\Modules\ModuleManager;
++use App\Modules\Settings\Support\SettingDefinitions;
++use Illuminate\Support\Facades\File;
++use Tests\TestCase;
++
++/** Website settings (SEO, social, headless, maintenance, website languages) follow the Pages module. */
++class SettingsWebsiteTabsTest extends TestCase
++{
++    private string $pagesJson;
++
++    private string $original;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++        $this->pagesJson = app_path('Modules/Pages/module.json');
++        $this->original = (string) File::get($this->pagesJson);
++        $this->beforeApplicationDestroyed(fn () => File::put($this->pagesJson, $this->original));
++    }
++
++    public function test_website_settings_show_while_the_website_is_on(): void
++    {
++        $tabs = SettingDefinitions::tabs();
++        foreach (['seo', 'social', 'headless', 'maintenance'] as $tab) {
++            $this->assertArrayHasKey($tab, $tabs);
++        }
++        $this->assertArrayHasKey('website_locales', $tabs['languages']['fields']);
++        $this->actingAs($this->superAdmin())->get(route('admin.settings.edit', ['tab' => 'languages']))->assertOk()
++            ->assertSee('tab=maintenance', false)->assertSeeText('Also show the website in');
++    }
++
++    public function test_website_settings_are_hidden_and_not_validated_without_the_website(): void
++    {
++        app(ModuleManager::class)->setEnabled('pages', false);
++
++        $tabs = SettingDefinitions::tabs();
++        foreach (['seo', 'social', 'headless', 'maintenance'] as $tab) {
++            $this->assertArrayNotHasKey($tab, $tabs, "{$tab} should be hidden without the website");
++        }
++        $this->assertArrayNotHasKey('default_locale', $tabs['languages']['fields']);
++        $this->assertArrayNotHasKey('website_locales', $tabs['languages']['fields']);
++        $this->assertArrayHasKey('admin_locales', $tabs['languages']['fields']);   // admin languages stay
++        $this->assertArrayHasKey('general', $tabs);                                // site name / branding stay
++
++        $this->actingAs($this->superAdmin());
++        $this->get(route('admin.settings.edit', ['tab' => 'languages']))->assertOk()
++            ->assertSeeText('Admin panel also in')
++            ->assertDontSeeText('Also show the website in')
++            ->assertDontSee('tab=maintenance', false)
++            ->assertDontSee('tab=headless', false);
++        $this->put(route('admin.settings.update', 'seo'), [])->assertNotFound();
++        // saving the languages tab doesn't ask for the hidden website "Main language"
++        $this->put(route('admin.settings.update', 'languages'), ['admin_default_locale' => 'en'])->assertSessionHasNoErrors();
++    }
++}
+-- 
+2.43.0
+
