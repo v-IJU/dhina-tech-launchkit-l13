@@ -1,0 +1,79 @@
+diff --git a/app/Modules/Pos/Resources/till/till.css b/app/Modules/Pos/Resources/till/till.css
+index ffed257..5dfe8fa 100644
+--- a/app/Modules/Pos/Resources/till/till.css
++++ b/app/Modules/Pos/Resources/till/till.css
+@@ -23,7 +23,7 @@ .sell { display: flex; flex-direction: column; height: 100%; }
+ .topbar { display: flex; align-items: center; gap: 1rem; padding: .5rem 1rem; background: var(--ink); color: #e2e8f0; flex-wrap: wrap; }
+ .topbar .btn { background: transparent; color: #e2e8f0; border-color: #334155; } .topbar .muted { color: #94a3b8; }
+ .menu { margin-left: auto; display: flex; gap: .4rem; flex-wrap: wrap; }
+-.sync { font-size: .85rem; padding: .2rem .6rem; border-radius: 999px; background: #334155; }
++.sync { cursor: pointer; font-size: .85rem; padding: .2rem .6rem; border-radius: 999px; background: #334155; }
+ .sync.ok { background: #14532d; } .sync.warn { background: #78350f; } .sync.off { background: #7f1d1d; }
+ .banner { padding: .6rem 1rem; } .banner.danger { background: #fee2e2; color: #7f1d1d; font-weight: 600; }
+ .sell-grid { flex: 1; display: grid; grid-template-columns: 1fr minmax(320px, 38%); min-height: 0; }
+diff --git a/app/Modules/Pos/Resources/till/till.js b/app/Modules/Pos/Resources/till/till.js
+index 9717ddc..c80e1da 100644
+--- a/app/Modules/Pos/Resources/till/till.js
++++ b/app/Modules/Pos/Resources/till/till.js
+@@ -172,12 +172,18 @@ async function markSynced() {
+     await db.kv('last_sync', state.lastSync);
+ }
+ 
+-async function syncNow() {
++async function syncNow(force = false) {
+     if (state.syncing || !state.token || !navigator.onLine) return renderSync();
+     state.syncing = true;
+     try {
+-        await push();
+-        if (Date.now() - (state.lastPull ?? 0) > PULL_EVERY) {
++        // A failed upload must not stop the till from getting new products and prices.
++        try {
++            await push();
++        } catch (e) {
++            if (e.status === 401) throw e;
++            console.warn('push', e);
++        }
++        if (force || Date.now() - (state.lastPull ?? 0) > PULL_EVERY) {
+             await pull();
+             state.lastPull = Date.now();
+         }
+@@ -233,7 +239,9 @@ async function activate(event) {
+         await saveSettings(res);
+         toast(t('loading'));
+         await pull(true);
++        state.lastPull = Date.now();
+         showLock();
++        startSyncLoop();
+     } catch (e) {
+         $('#activate-error').textContent = e.status === 422 ? t('wrong_code') : e.message;
+     }
+@@ -840,8 +848,11 @@ async function boot() {
+     document.addEventListener('keydown', (e) => e.key === 'Escape' && !$('#modal').hidden && closeModal());
+     document.querySelectorAll('[data-panel]').forEach((b) => b.addEventListener('click', () => ({ sales: salesPanel, held: heldPanel, shift: shiftPanel })[b.dataset.panel]()));
+     ['pointerdown', 'keydown'].forEach((e) => document.addEventListener(e, resetIdle, { passive: true }));
+-    window.addEventListener('online', syncNow);
++    window.addEventListener('online', () => syncNow(true));
+     window.addEventListener('offline', renderSync);
++    // Tap the sync badge to fetch new products and prices now; also refresh when the till comes back into view.
++    for (const id of ['#bar-sync', '#lock-sync']) $(id).addEventListener('click', () => syncNow(true));
++    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && syncNow(true));
+ 
+     state.token = await db.kv('token');
+     if (!state.token) return show('screen-activate');
+@@ -852,8 +863,15 @@ async function boot() {
+     state.cart = (await db.kv('cart')) ?? null;
+     await loadCatalog();
+     showLock();
++    startSyncLoop();
++}
++
++/** Upload every few seconds and fetch changes every minute. Started once: at boot, or right after activation. */
++function startSyncLoop() {
++    if (state.loopStarted) return;
++    state.loopStarted = true;
+     syncNow();
+-    setInterval(syncNow, PUSH_EVERY);
++    setInterval(() => syncNow(), PUSH_EVERY);
+ }
+ 
+ boot();

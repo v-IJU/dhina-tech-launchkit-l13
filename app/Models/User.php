@@ -45,7 +45,7 @@ class User extends Authenticatable implements HasLocalePreference, PasskeyUser
         'country', 'postal_code', 'bio', 'notes', 'require_two_factor', 'force_password_reset', 'theme', 'locale',
     ];
 
-    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'pos_pin_hash', 'pos_pin_salt'];
 
     protected function casts(): array
     {

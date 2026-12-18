@@ -1,0 +1,565 @@
+diff --git a/app/Modules/Catalog/Database/Migrations/2026_12_18_130000_create_catalog_price_history_table.php b/app/Modules/Catalog/Database/Migrations/2026_12_18_130000_create_catalog_price_history_table.php
+new file mode 100644
+index 0000000..bf1f175
+--- /dev/null
++++ b/app/Modules/Catalog/Database/Migrations/2026_12_18_130000_create_catalog_price_history_table.php
+@@ -0,0 +1,42 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Schema;
++
++/**
++ * Every selling price a variant has had, and from when. Lets the back office tell which till
++ * sales were charged a price that was no longer current (a till that was offline when it changed).
++ */
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('catalog_price_history', function (Blueprint $table) {
++            $table->id();
++            $table->foreignId('variant_id')->constrained('catalog_variants')->cascadeOnDelete();
++            $table->unsignedBigInteger('price');               // paise
++            $table->unsignedBigInteger('previous_price')->nullable();
++            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
++            $table->dateTime('changed_at', 3);
++            $table->index(['variant_id', 'changed_at']);
++        });
++
++        // Start the history with today's prices, dated when each variant was created.
++        DB::table('catalog_variants')->orderBy('id')->chunkById(500, function ($variants) {
++            DB::table('catalog_price_history')->insert($variants->map(fn ($v) => [
++                'variant_id' => $v->id,
++                'price' => $v->price,
++                'previous_price' => null,
++                'user_id' => null,
++                'changed_at' => $v->created_at ?? now()->format('Y-m-d H:i:s.v'),
++            ])->all());
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('catalog_price_history');
++    }
++};
+diff --git a/app/Modules/Catalog/Models/Variant.php b/app/Modules/Catalog/Models/Variant.php
+index 268d462..980114b 100644
+--- a/app/Modules/Catalog/Models/Variant.php
++++ b/app/Modules/Catalog/Models/Variant.php
+@@ -8,6 +8,8 @@
+ use Illuminate\Database\Eloquent\Relations\BelongsTo;
+ use Illuminate\Database\Eloquent\Relations\HasMany;
+ use Illuminate\Database\Eloquent\SoftDeletes;
++use Illuminate\Support\Facades\Auth;
++use Illuminate\Support\Facades\DB;
+ use Spatie\Activitylog\LogOptions;
+ use Spatie\Activitylog\Traits\LogsActivity;
+ 
+@@ -29,6 +31,28 @@ protected function casts(): array
+         return ['price' => 'integer', 'mrp' => 'integer', 'cost' => 'integer', 'prices_include_tax' => 'boolean', 'is_active' => 'boolean'];
+     }
+ 
++    /** Every price change is kept with its time, so old-price sales from offline tills can be found later. */
++    protected static function booted(): void
++    {
++        static::created(fn (Variant $v) => $v->recordPrice(null));
++        static::updated(function (Variant $v) {
++            if ($v->wasChanged('price')) {
++                $v->recordPrice((int) $v->getOriginal('price'));
++            }
++        });
++    }
++
++    private function recordPrice(?int $previous): void
++    {
++        DB::table('catalog_price_history')->insert([
++            'variant_id' => $this->id,
++            'price' => $this->price,
++            'previous_price' => $previous,
++            'user_id' => Auth::id(),
++            'changed_at' => now()->utc()->format('Y-m-d H:i:s.v'), // UTC, like pos_sales.sold_at
++        ]);
++    }
++
+     /** @return BelongsTo<Product, $this> */
+     public function product(): BelongsTo
+     {
+diff --git a/app/Modules/Inventory/Controllers/Admin/StockController.php b/app/Modules/Inventory/Controllers/Admin/StockController.php
+index a51ca2b..0ff9b81 100644
+--- a/app/Modules/Inventory/Controllers/Admin/StockController.php
++++ b/app/Modules/Inventory/Controllers/Admin/StockController.php
+@@ -47,7 +47,10 @@ public function index(Request $request): Response
+                 'zero' => $q->where('stock_levels.quantity', 0),
+                 default => $q->whereNotNull('stock_levels.low_stock_at')->whereColumn('stock_levels.quantity', '<=', 'stock_levels.low_stock_at'),
+             })
+-            ->render('inventory::admin.index', 'inventory::admin._table');
++            ->render('inventory::admin.index', 'inventory::admin._table', [
++                // Below zero = sold more than the system thought was there: count the shelf and correct it.
++                'belowZero' => StockLevel::query()->where('quantity', '<', 0)->count(),
++            ]);
+     }
+ 
+     public function movements(Request $request): Response
+diff --git a/app/Modules/Inventory/Views/admin/index.blade.php b/app/Modules/Inventory/Views/admin/index.blade.php
+index 0745dd4..d0a2e18 100644
+--- a/app/Modules/Inventory/Views/admin/index.blade.php
++++ b/app/Modules/Inventory/Views/admin/index.blade.php
+@@ -8,6 +8,14 @@
+         @endcan
+     </x-admin.page-header>
+ 
++    @if ($belowZero > 0 && request('level') !== 'negative')
++        <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2">
++            <i class="bi bi-exclamation-triangle"></i>
++            <span>{{ trans_choice('{1} 1 item is below zero: it sold more than the system showed. Count the shelf and correct it.|[2,*] :count items are below zero: they sold more than the system showed. Count the shelves and correct them.', $belowZero, ['count' => $belowZero]) }}</span>
++            <a href="{{ route('admin.inventory.index', ['level' => 'negative']) }}" class="btn btn-sm btn-warning ms-auto">{{ __('Show recount list') }}</a>
++        </div>
++    @endif
++
+     <x-admin.datatable :table="$table" search="Product name or SKU…">
+         @include('inventory::admin._table')
+     </x-admin.datatable>
+diff --git a/app/Modules/Pos/Controllers/Admin/SalesController.php b/app/Modules/Pos/Controllers/Admin/SalesController.php
+index 184761b..56d81fc 100644
+--- a/app/Modules/Pos/Controllers/Admin/SalesController.php
++++ b/app/Modules/Pos/Controllers/Admin/SalesController.php
+@@ -7,6 +7,7 @@
+ use App\Core\DataTable\DataTable;
+ use App\Http\Controllers\Controller;
+ use App\Modules\Pos\Models\Sale;
++use App\Modules\Pos\Models\SaleLine;
+ use App\Modules\Pos\Models\SaleReturn;
+ use App\Modules\Pos\Models\Shift;
+ use App\Modules\Pos\Models\SyncError;
+@@ -16,6 +17,7 @@
+ use Illuminate\Http\Request;
+ use Illuminate\Routing\Controllers\HasMiddleware;
+ use Illuminate\Routing\Controllers\Middleware;
++use Illuminate\Support\Facades\DB;
+ use Illuminate\View\View;
+ use Symfony\Component\HttpFoundation\Response;
+ 
+@@ -65,6 +67,35 @@ public function shifts(Request $request): Response
+             ->render('pos::admin.shifts', 'pos::admin._shifts');
+     }
+ 
++    /**
++     * Sale lines not charged at the catalog price of that moment:
++     *  - "old price": the till still had an older price (it was offline, or had not synced yet, when the price changed);
++     *  - "changed at till": staff changed the price on the bill (needs the price_override permission).
++     */
++    public function priceCheck(Request $request): Response
++    {
++        $catalogPrice = DB::table('catalog_price_history as h')->select('h.price')
++            ->whereColumn('h.variant_id', 'pos_sale_lines.variant_id')
++            ->whereColumn('h.changed_at', '<=', 'pos_sales.sold_at')
++            ->orderByDesc('h.changed_at')->orderByDesc('h.id')->limit(1);
++        $oldPrice = 'pos_sale_lines.list_price <> ('.$catalogPrice->toSql().')';
++        $changed = 'pos_sale_lines.unit_price <> pos_sale_lines.list_price';
++
++        $query = SaleLine::query()->with(['sale.store', 'sale.register', 'sale.cashier'])
++            ->join('pos_sales', 'pos_sales.id', '=', 'pos_sale_lines.sale_id')
++            ->select('pos_sale_lines.*')
++            ->selectSub($catalogPrice, 'catalog_price')
++            ->where(fn ($q) => $q->whereRaw($oldPrice)->orWhereRaw($changed));
++
++        return DataTable::of($query, $request)
++            ->search(fn (Builder $q, string $term) => $q->orWhere('pos_sales.invoice_no', 'like', '%'.addcslashes($term, '%_\\').'%')->orWhere('pos_sale_lines.sku', $term))
++            ->sortable(['sold' => 'pos_sales.sold_at'], default: 'sold')
++            ->filter('store', 'Store', $this->stores(), fn ($q, $v) => $q->where('pos_sales.store_id', $v))
++            ->filter('kind', 'Type', ['old_price' => __('Old price'), 'changed' => __('Changed at till')], fn ($q, $v) => $v === 'old_price' ? $q->whereRaw($oldPrice) : $q->whereRaw($changed))
++            ->dateRange('pos_sales.sold_at', 'Date')
++            ->render('pos::admin.price-check', 'pos::admin._price-check');
++    }
++
+     public function syncErrors(Request $request): Response
+     {
+         return DataTable::of(SyncError::query()->with('register.store'), $request)
+diff --git a/app/Modules/Pos/Controllers/TillAppController.php b/app/Modules/Pos/Controllers/TillAppController.php
+index 597856a..63fd317 100644
+--- a/app/Modules/Pos/Controllers/TillAppController.php
++++ b/app/Modules/Pos/Controllers/TillAppController.php
+@@ -66,6 +66,7 @@ public static function texts(): array
+             'wrong_code' => __('This code is wrong or has expired.'), 'need_net' => __('Linking a till needs internet.'),
+             'wrong_pin' => __('Wrong PIN.'), 'no_staff' => __('No staff can sell here yet. In the back office, add staff to this store and set their PIN.'),
+             'loading' => __('Getting products…'), 'cart_empty' => __('Scan or tap a product.'), 'not_found' => __('Nothing matches :code.'),
++            'out_of_stock' => __('Only :stock of :name in stock here. A manager can sell more.'), 'oversell_confirm' => __(':name shows :stock in stock. Sell anyway? The stock will go below zero and needs a recount.'),
+             'qty' => __('Quantity'), 'price' => __('Price (₹)'), 'discount' => __('Discount (₹)'), 'remove' => __('Remove'), 'save' => __('Save'),
+             'items' => __('Items'), 'taxable' => __('Taxable value'), 'gst' => __('GST'), 'round_off' => __('Round off'), 'total' => __('Total'),
+             'pay' => __('Payment'), 'due' => __('Still to pay'), 'change' => __('Change'), 'cash' => __('Cash'), 'card' => __('Card'), 'upi' => __('UPI'),
+diff --git a/app/Modules/Pos/Database/Seeders/PosStaffSeeder.php b/app/Modules/Pos/Database/Seeders/PosStaffSeeder.php
+index dc98cad..90ffede 100644
+--- a/app/Modules/Pos/Database/Seeders/PosStaffSeeder.php
++++ b/app/Modules/Pos/Database/Seeders/PosStaffSeeder.php
+@@ -33,7 +33,7 @@ class PosStaffSeeder extends Seeder
+             '#7c3aed',
+             [
+                 'dashboard.view',
+-                'pos.sell', 'pos.discount', 'pos.price_override', 'pos.refund', 'pos.void', 'pos.shift.close', 'pos.reports',
++                'pos.sell', 'pos.oversell', 'pos.discount', 'pos.price_override', 'pos.refund', 'pos.void', 'pos.shift.close', 'pos.reports',
+                 'catalog.view', 'catalog.create', 'catalog.edit',
+                 'inventory.view', 'inventory.adjust',
+                 'stores.view',
+diff --git a/app/Modules/Pos/Resources/till/till.js b/app/Modules/Pos/Resources/till/till.js
+index c80e1da..9c23fa0 100644
+--- a/app/Modules/Pos/Resources/till/till.js
++++ b/app/Modules/Pos/Resources/till/till.js
+@@ -138,6 +138,10 @@ async function pull(first = false) {
+         for (const [k, v] of Object.entries(cursors)) if (v) query.append(`cursors[${k}]`, v);
+         const res = first && page === 0 ? await api('/bootstrap') : await api('/pull?' + query);
+         if (res.series) await saveSettings(res);
++        else if (res.store && state.settings) {
++            state.settings.store = res.store;
++            await db.kv('settings', state.settings);
++        }
+         await saveData(res.data);
+         cursors = res.cursors;
+         await db.kv('cursors', cursors);
+@@ -420,10 +424,28 @@ function onSearchKey(event) {
+     }
+ }
+ 
++/**
++ * Out-of-stock check. Only when the store has "Allow negative stock" switched off and the product tracks stock.
++ * The till's count can be out of date (another till may have sold, stock may have come in), so a manager
++ * with "Point of sale: oversell" can still sell after confirming; others are stopped. The server always
++ * accepts what the till sold: it already happened.
++ */
++function stockAllows(v, wantedQty, exceptLineId = null) {
++    if (!v || !v.product.track_stock || state.settings?.store?.allow_negative_stock !== false) return true;
++    const inOtherLines = state.cart.lines.filter((l) => l.variant_id === v.id && l.id !== exceptLineId).reduce((a, l) => a + l.quantity, 0);
++    const onShelf = state.cat.stock.get(v.id) ?? 0;
++    if (inOtherLines + wantedQty <= onShelf) return true;
++    const stock = qtyText(Math.max(0, onShelf));
++    if (can('pos.oversell')) return confirm(t('oversell_confirm', { name: v.name, stock }));
++    toast(t('out_of_stock', { name: v.name, stock }), 'danger');
++    return false;
++}
++
+ function addVariant(v, qty = 1) {
+     if (checkOfflineLock()) return;
+     if (v.byWeight) return editLine(null, v);
+     const line = state.cart.lines.find((l) => l.variant_id === v.id && l.unit_price === v.price && !l.discount);
++    if (!stockAllows(v, (line?.quantity ?? 0) + qty, line?.id)) return;
+     if (line) line.quantity = Math.round((line.quantity + qty) * 1000) / 1000;
+     else state.cart.lines.push({ id: uuid(), variant_id: v.id, name: v.name, sku: v.sku, hsn_code: v.hsn, quantity: qty, unit_price: v.price, list_price: v.price, discount: 0, tax_rate_bp: v.rate_bp, cess_bp: v.cess_bp, inclusive: v.inclusive });
+     renderCart();
+@@ -469,6 +491,7 @@ function renderCart() {
+ 
+ function changeQty(lineId, delta) {
+     const line = state.cart.lines.find((l) => l.id === lineId);
++    if (delta > 0 && !stockAllows(state.cat.variants.get(line.variant_id), line.quantity + delta, line.id)) return;
+     line.quantity = Math.round((line.quantity + delta) * 1000) / 1000;
+     if (line.quantity <= 0) state.cart.lines = state.cart.lines.filter((l) => l.id !== lineId);
+     renderCart();
+@@ -489,6 +512,7 @@ function editLine(line, variant = null) {
+             const unit = toPaise(price.value) ?? v.price;
+             const disc = Math.max(0, toPaise(discount.value) ?? 0);
+             if (v.mrp && unit > v.mrp) return toast('MRP ' + money(v.mrp), 'danger');
++            if ((isNew || q > line.quantity) && !stockAllows(v, q, line?.id)) return;
+             if (isNew) state.cart.lines.push({ id: uuid(), variant_id: v.id, name: v.name, sku: v.sku, hsn_code: v.hsn, quantity: q, unit_price: unit, list_price: v.price, discount: disc, tax_rate_bp: v.rate_bp, cess_bp: v.cess_bp, inclusive: v.inclusive });
+             else Object.assign(line, { quantity: Math.round(q * 1000) / 1000, unit_price: unit, discount: Math.min(disc, Math.round(q * unit)) });
+             closeModal();
+diff --git a/app/Modules/Pos/Routes/admin.php b/app/Modules/Pos/Routes/admin.php
+index c0a6244..98be9b5 100644
+--- a/app/Modules/Pos/Routes/admin.php
++++ b/app/Modules/Pos/Routes/admin.php
+@@ -9,6 +9,7 @@
+     Route::get('sales/{sale}', 'show')->name('sales.show');
+     Route::get('returns', 'returns')->name('returns.index');
+     Route::get('shifts', 'shifts')->name('shifts.index');
++    Route::get('price-check', 'priceCheck')->name('price-check.index');
+     Route::get('sync-errors', 'syncErrors')->name('sync-errors.index');
+     Route::patch('sync-errors/{error}', 'resolve')->name('sync-errors.resolve');
+ });
+diff --git a/app/Modules/Pos/Support/SyncPuller.php b/app/Modules/Pos/Support/SyncPuller.php
+index 19dde22..132ebe1 100644
+--- a/app/Modules/Pos/Support/SyncPuller.php
++++ b/app/Modules/Pos/Support/SyncPuller.php
+@@ -71,6 +71,8 @@ public function pull(Register $register, array $cursors): array
+             'cursors' => $next,
+             'has_more' => $hasMore,
+             'data' => $data + ['staff' => $this->staff($register)],
++            // Store settings (receipt text, negative stock, offline limit) can change after the till was set up.
++            'store' => $this->storeSettings($register),
+         ];
+     }
+ 
+@@ -93,7 +95,7 @@ public function staff(Register $register): array
+                 'name' => $u->name,
+                 'pin_hash' => $u->pos_pin_hash,
+                 'pin_salt' => $u->pos_pin_salt,
+-                'permissions' => collect(['pos.discount', 'pos.price_override', 'pos.refund', 'pos.void', 'pos.shift.close'])
++                'permissions' => collect(['pos.oversell', 'pos.discount', 'pos.price_override', 'pos.refund', 'pos.void', 'pos.shift.close'])
+                     ->filter(fn ($p) => $u->can($p))->values()->all(),
+             ])
+             ->values()
+@@ -106,6 +108,13 @@ public function staff(Register $register): array
+      *
+      * @return array<string, mixed>
+      */
++    /** @return array<string, mixed> */
++    public function storeSettings(Register $register): array
++    {
++        return $register->store()->firstOrFail()->only([ // fresh: a store edit must reach the till on its next pull
++            'id', 'code', 'name', 'address', 'phone', 'gstin', 'state_code', 'timezone', 'receipt_header', 'receipt_footer', 'allow_negative_stock', 'max_offline_hours']);
++    }
++
+     public function settings(Register $register): array
+     {
+         $store = $register->store;
+@@ -114,7 +123,7 @@ public function settings(Register $register): array
+ 
+         return [
+             'register' => ['id' => $register->id, 'code' => $register->code, 'name' => $register->name],
+-            'store' => $store->only(['id', 'code', 'name', 'address', 'phone', 'gstin', 'state_code', 'timezone', 'receipt_header', 'receipt_footer', 'allow_negative_stock', 'max_offline_hours']),
++            'store' => $this->storeSettings($register),
+             'series' => [
+                 'sale' => ['financial_year' => $sale->financial_year, 'prefix' => $sale->prefix, 'last_number' => $sale->last_number],
+                 'credit_note' => ['financial_year' => $credit->financial_year, 'prefix' => $credit->prefix, 'last_number' => $credit->last_number],
+diff --git a/app/Modules/Pos/Views/admin/_price-check.blade.php b/app/Modules/Pos/Views/admin/_price-check.blade.php
+new file mode 100644
+index 0000000..ce2bb88
+--- /dev/null
++++ b/app/Modules/Pos/Views/admin/_price-check.blade.php
+@@ -0,0 +1,43 @@
++@php($money = fn ($p) => \App\Modules\Catalog\Support\Money::format($p))
++<div class="table-responsive">
++    <table class="table align-middle">
++        <thead>
++            <tr>
++                <th>{{ __('Invoice') }}</th>
++                <x-admin.datatable.th :table="$table" sort="sold">{{ __('Sold') }}</x-admin.datatable.th>
++                <th>{{ __('Store / till') }}</th>
++                <th>{{ __('Item') }}</th>
++                <th class="text-end">{{ __('Qty') }}</th>
++                <th class="text-end">{{ __('Charged') }}</th>
++                <th class="text-end">{{ __('Price at that time') }}</th>
++                <th class="text-end">{{ __('Difference') }}</th>
++                <th>{{ __('Type') }}</th>
++            </tr>
++        </thead>
++        <tbody>
++            @forelse ($table->rows as $line)
++                @php($sale = $line->sale)
++                @php($catalog = $line->catalog_price !== null ? (int) $line->catalog_price : (int) $line->list_price)
++                @php($oldPrice = $line->catalog_price !== null && (int) $line->list_price !== (int) $line->catalog_price)
++                @php($diff = (int) round(((int) $line->unit_price - $catalog) * (float) $line->quantity))
++                <tr>
++                    <td class="fw-semibold">@if ($sale)<a href="{{ route('admin.pos.sales.show', $sale) }}">{{ $sale->invoice_no }}</a>@endif</td>
++                    <td class="small text-nowrap">{{ $sale?->sold_at?->timezone($sale->store?->timezone ?? config('app.timezone'))->format('d M Y H:i') }}</td>
++                    <td class="small">{{ $sale?->store?->code }} · {{ $sale?->register?->code }}<div class="text-secondary">{{ $sale?->cashier?->name }}</div></td>
++                    <td>{{ $line->name }}<div class="small text-secondary">{{ $line->sku }}</div></td>
++                    <td class="text-end">{{ (float) $line->quantity + 0 }}</td>
++                    <td class="text-end fw-semibold">{{ $money($line->unit_price) }}</td>
++                    <td class="text-end">{{ $money($catalog) }}</td>
++                    <td @class(['text-end fw-semibold', 'text-danger' => $diff < 0, 'text-success' => $diff > 0])>{{ $diff > 0 ? '+' : '' }}{{ $money($diff) }}</td>
++                    <td>
++                        @if ($oldPrice)<span class="badge text-bg-warning">{{ __('Old price') }}</span>@endif
++                        @if ((int) $line->unit_price !== (int) $line->list_price)<span class="badge text-bg-info">{{ __('Changed at till') }}</span>@endif
++                    </td>
++                </tr>
++            @empty
++                <tr><td colspan="99"><x-admin.empty icon="bi-tags" :message="$table->emptyMessage('price differences')" /></td></tr>
++            @endforelse
++        </tbody>
++    </table>
++</div>
++<x-admin.datatable.footer :table="$table" label="lines" />
+diff --git a/app/Modules/Pos/Views/admin/price-check.blade.php b/app/Modules/Pos/Views/admin/price-check.blade.php
+new file mode 100644
+index 0000000..e2dbdfd
+--- /dev/null
++++ b/app/Modules/Pos/Views/admin/price-check.blade.php
+@@ -0,0 +1,9 @@
++@extends('layouts.admin')
++
++@section('content')
++    <x-admin.page-header title="Price check" :breadcrumbs="['Point of sale', 'Price check']" />
++    <p class="text-secondary small">{{ __('Bill lines not charged at the catalog price of that moment. "Old price": the till still had the earlier price, usually because it was offline when the price changed. "Changed at till": staff changed the price on the bill. Completed bills are never changed; this list is for checking.') }}</p>
++    <x-admin.datatable :table="$table" search="Invoice number or SKU…">
++        @include('pos::admin._price-check')
++    </x-admin.datatable>
++@endsection
+diff --git a/app/Modules/Pos/module.json b/app/Modules/Pos/module.json
+index 2dc162a..9a50b25 100644
+--- a/app/Modules/Pos/module.json
++++ b/app/Modules/Pos/module.json
+@@ -9,7 +9,7 @@
+     "central": false,
+     "tenant": true,
+     "permissions": [
+-        { "key": "pos", "label": "Point of sale", "actions": ["sell", "discount", "price_override", "refund", "void", "reports"] },
++        { "key": "pos", "label": "Point of sale", "actions": ["sell", "oversell", "discount", "price_override", "refund", "void", "reports"] },
+         { "key": "pos.shift", "label": "POS shifts", "actions": ["close"] }
+     ],
+     "menu": [
+@@ -19,6 +19,7 @@
+                 { "key": "pos.sales", "label": "Sales", "route": "admin.pos.sales.index", "permission": "pos.reports" },
+                 { "key": "pos.returns", "label": "Returns", "route": "admin.pos.returns.index", "permission": "pos.reports" },
+                 { "key": "pos.shifts", "label": "Shifts", "route": "admin.pos.shifts.index", "permission": "pos.reports" },
++                { "key": "pos.price-check", "label": "Price check", "route": "admin.pos.price-check.index", "permission": "pos.reports" },
+                 { "key": "pos.sync", "label": "Sync problems", "route": "admin.pos.sync-errors.index", "permission": "pos.reports" }
+             ]
+         }
+diff --git a/tests/Feature/PosChecksTest.php b/tests/Feature/PosChecksTest.php
+new file mode 100644
+index 0000000..2128831
+--- /dev/null
++++ b/tests/Feature/PosChecksTest.php
+@@ -0,0 +1,151 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Tests\Feature;
++
++use App\Models\User;
++use App\Modules\Catalog\Models\Product;
++use App\Modules\Catalog\Models\TaxRate;
++use App\Modules\Catalog\Models\Variant;
++use App\Modules\Inventory\Support\StockService;
++use App\Modules\Pos\Support\Gst;
++use App\Modules\Pos\Support\PosPin;
++use App\Modules\Stores\Models\Register;
++use App\Modules\Stores\Models\Store;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Str;
++use Spatie\Permission\Models\Role;
++use Tests\TestCase;
++
++/**
++ * What the back office uses to check offline selling: price history and the "Price check" report,
++ * the recount banner for stock below zero, store settings reaching tills, and the oversell permission.
++ */
++class PosChecksTest extends TestCase
++{
++    private Store $store;
++
++    private Variant $shirt;
++
++    private User $admin;
++
++    private string $token;
++
++    protected function setUp(): void
++    {
++        parent::setUp();
++        $this->travelTo('2026-12-18 10:00:00'); // UTC
++
++        $this->store = Store::create(['code' => 'DEL1', 'name' => 'Delhi', 'state_code' => '07', 'allow_negative_stock' => false]);
++        $register = Register::create(['store_id' => $this->store->id, 'code' => 'T1', 'name' => 'Front counter']);
++        $this->admin = $this->superAdmin();
++        $this->store->users()->attach($this->admin);
++        PosPin::set($this->admin, '1234');
++
++        $gst = TaxRate::create(['name' => 'GST 5%', 'rate_bp' => 500]);
++        $product = Product::create(['name' => 'Cotton shirt', 'hsn_code' => '6205', 'tax_rate_id' => $gst->id]);
++        $this->shirt = Variant::create(['product_id' => $product->id, 'sku' => 'SHIRT-M', 'name' => 'M', 'price' => 105000]);
++        app(StockService::class)->move($this->store->id, $this->shirt->id, '5', 'opening');
++
++        $this->token = $this->postJson('/api/pos/v1/activate', ['code' => $register->newActivationCode()])->assertOk()->json('token');
++    }
++
++    /** One shirt sold at $unit, with the till's catalog price $list, at $soldAtUtc. */
++    private function sell(int $number, string $soldAtUtc, int $unit, int $list): void
++    {
++        $gst = Gst::line($unit, 500, 0, true, false);
++        $sale = [
++            'id' => (string) Str::uuid(), 'invoice_no' => 'DEL1-T1-2627-'.str_pad((string) $number, 6, '0', STR_PAD_LEFT),
++            'cashier_id' => $this->admin->id, 'sold_at' => $soldAtUtc,
++            'subtotal' => $unit, 'discount_total' => 0, 'taxable_total' => $gst['taxable_value'], 'cgst_total' => $gst['cgst'], 'sgst_total' => $gst['sgst'],
++            'igst_total' => 0, 'cess_total' => 0, 'round_off' => 0, 'total' => $unit, 'paid_total' => $unit, 'change_given' => 0,
++            'lines' => [[
++                'id' => (string) Str::uuid(), 'line_no' => 1, 'variant_id' => $this->shirt->id, 'name' => 'Cotton shirt · M', 'sku' => 'SHIRT-M',
++                'hsn_code' => '6205', 'quantity' => 1, 'unit_price' => $unit, 'list_price' => $list, 'discount' => 0, 'tax_rate_bp' => 500, 'cess_bp' => 0,
++            ] + $gst],
++            'payments' => [['id' => (string) Str::uuid(), 'method' => 'cash', 'amount' => $unit]],
++        ];
++        $result = $this->withHeader('Authorization', 'Bearer '.$this->token)
++            ->postJson('/api/pos/v1/push', ['batch_id' => (string) Str::uuid(), 'records' => [['type' => 'sale', 'data' => $sale]]])
++            ->assertOk()->json('results.0.status');
++        $this->assertSame('ok', $result);
++    }
++
++    /** Back to the admin panel after calling the till API (drop the till's token and auth state). */
++    private function asAdmin(): void
++    {
++        $this->flushHeaders();
++        $this->app['auth']->forgetGuards();
++        $this->actingAs($this->admin, 'web');
++    }
++
++    public function test_price_changes_are_kept_with_their_time(): void
++    {
++        $this->travelTo('2026-12-18 11:00:00');
++        $this->shirt->update(['price' => 110000]);
++        $this->shirt->update(['name' => 'Medium']); // no price change: no history row
++
++        $history = DB::table('catalog_price_history')->where('variant_id', $this->shirt->id)->orderBy('id')->get();
++        $this->assertSame([105000, 110000], $history->pluck('price')->map(fn ($p) => (int) $p)->all());
++        $this->assertSame(105000, (int) $history[1]->previous_price);
++        $this->assertStringStartsWith('2026-12-18 11:00:00', $history[1]->changed_at);
++    }
++
++    public function test_price_check_lists_old_price_and_till_price_changes_only(): void
++    {
++        $this->sell(1, '2026-12-18T10:30:00Z', 105000, 105000);          // right price at that time: not listed
++
++        $this->travelTo('2026-12-18 11:00:00');
++        $this->shirt->update(['price' => 110000]);
++
++        $this->sell(2, '2026-12-18T11:30:00Z', 105000, 105000);          // offline till still had ₹1,050: old price
++        $this->sell(3, '2026-12-18T11:40:00Z', 100000, 110000);          // staff lowered the price: changed at till
++
++        $this->asAdmin();
++        $page = $this->get(route('admin.pos.price-check.index'))->assertOk();
++        $page->assertDontSee('DEL1-T1-2627-000001')->assertSee('DEL1-T1-2627-000002')->assertSee('DEL1-T1-2627-000003');
++        $page->assertSee('Old price')->assertSee('Changed at till');
++
++        $this->get(route('admin.pos.price-check.index', ['kind' => 'old_price']))->assertOk()
++            ->assertSee('DEL1-T1-2627-000002')->assertDontSee('DEL1-T1-2627-000003');
++        $this->get(route('admin.pos.price-check.index', ['kind' => 'changed']))->assertOk()
++            ->assertSee('DEL1-T1-2627-000003')->assertDontSee('DEL1-T1-2627-000002');
++    }
++
++    public function test_stock_below_zero_shows_a_recount_banner(): void
++    {
++        $this->actingAs($this->admin);
++        $this->get(route('admin.inventory.index'))->assertOk()->assertDontSee('Show recount list');
++
++        app(StockService::class)->move($this->store->id, $this->shirt->id, '-7', 'sale');
++        $this->get(route('admin.inventory.index'))->assertOk()->assertSee('Show recount list')->assertSee('1 item is below zero', false);
++        $this->get(route('admin.inventory.index', ['level' => 'negative']))->assertOk()->assertSee('SHIRT-M')->assertDontSee('Show recount list');
++    }
++
++    public function test_store_settings_and_the_oversell_permission_reach_the_till(): void
++    {
++        $till = $this->withHeader('Authorization', 'Bearer '.$this->token);
++        $this->assertFalse($till->getJson('/api/pos/v1/pull')->assertOk()->json('store.allow_negative_stock'));
++
++        $this->store->update(['allow_negative_stock' => true, 'receipt_footer' => 'Exchange within 7 days']);
++        $pull = $till->getJson('/api/pos/v1/pull')->assertOk();
++        $this->assertTrue($pull->json('store.allow_negative_stock'));
++        $this->assertSame('Exchange within 7 days', $pull->json('store.receipt_footer'));
++        $this->assertNull($pull->json('series'), 'a normal pull never resets the bill numbers');
++
++        // A cashier with only "sell" gets no oversell; a manager role with it does.
++        $cashier = User::factory()->create(['status' => 'active']);
++        $cashier->assignRole(Role::findOrCreate('cashier-test', 'web')->givePermissionTo('pos.sell'));
++        $manager = User::factory()->create(['status' => 'active']);
++        $manager->assignRole(Role::findOrCreate('manager-test', 'web')->givePermissionTo(['pos.sell', 'pos.oversell']));
++        foreach ([$cashier, $manager] as $user) {
++            $this->store->users()->attach($user);
++            PosPin::set($user, '1111');
++        }
++
++        $staff = collect($till->getJson('/api/pos/v1/pull')->json('data.staff'))->keyBy('id');
++        $this->assertNotContains('pos.oversell', $staff[$cashier->id]['permissions']);
++        $this->assertContains('pos.oversell', $staff[$manager->id]['permissions']);
++    }
++}

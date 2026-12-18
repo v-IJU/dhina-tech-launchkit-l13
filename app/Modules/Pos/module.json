@@ -1,0 +1,27 @@
+{
+    "name": "Point of sale",
+    "slug": "pos",
+    "description": "Offline-first till for shops: sales, split payments, returns, shifts and GST invoices, synced to the back office. Needs Stores, Catalog and Inventory.",
+    "version": "1.0.0",
+    "enabled": true,
+    "core": false,
+    "order": 73,
+    "central": false,
+    "tenant": true,
+    "permissions": [
+        { "key": "pos", "label": "Point of sale", "actions": ["sell", "oversell", "discount", "price_override", "refund", "void", "reports"] },
+        { "key": "pos.shift", "label": "POS shifts", "actions": ["close"] }
+    ],
+    "menu": [
+        {
+            "key": "pos", "group": "Point of sale", "label": "Sales", "icon": "bi-receipt", "permission": "pos.reports", "order": 71,
+            "children": [
+                { "key": "pos.sales", "label": "Sales", "route": "admin.pos.sales.index", "permission": "pos.reports" },
+                { "key": "pos.returns", "label": "Returns", "route": "admin.pos.returns.index", "permission": "pos.reports" },
+                { "key": "pos.shifts", "label": "Shifts", "route": "admin.pos.shifts.index", "permission": "pos.reports" },
+                { "key": "pos.price-check", "label": "Price check", "route": "admin.pos.price-check.index", "permission": "pos.reports" },
+                { "key": "pos.sync", "label": "Sync problems", "route": "admin.pos.sync-errors.index", "permission": "pos.reports" }
+            ]
+        }
+    ]
+}

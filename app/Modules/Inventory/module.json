@@ -1,0 +1,24 @@
+{
+    "name": "Inventory",
+    "slug": "inventory",
+    "description": "Stock per store as a ledger of movements: sales, returns, opening stock and adjustments.",
+    "version": "1.0.0",
+    "enabled": true,
+    "core": false,
+    "order": 72,
+    "central": false,
+    "tenant": true,
+    "permissions": [
+        { "key": "inventory", "label": "Inventory", "actions": ["view", "adjust"] }
+    ],
+    "menu": [
+        {
+            "key": "inventory", "group": "Point of sale", "label": "Stock", "icon": "bi-stack", "permission": "inventory.view", "order": 73,
+            "children": [
+                { "key": "inventory.levels", "label": "Stock levels", "route": "admin.inventory.index", "permission": "inventory.view" },
+                { "key": "inventory.movements", "label": "Stock history", "route": "admin.inventory.movements", "permission": "inventory.view" },
+                { "key": "inventory.adjust", "label": "Adjust stock", "route": "admin.inventory.adjust", "permission": "inventory.adjust" }
+            ]
+        }
+    ]
+}

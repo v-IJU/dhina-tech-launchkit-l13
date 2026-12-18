@@ -1,0 +1,17 @@
+{
+    "name": "Stores",
+    "slug": "stores",
+    "description": "Shop locations, the staff who work there and their tills (registers). Each till gets its own invoice numbering, so it can sell offline.",
+    "version": "1.0.0",
+    "enabled": true,
+    "core": false,
+    "order": 70,
+    "central": false,
+    "tenant": true,
+    "permissions": [
+        { "key": "stores", "label": "Stores and tills", "actions": ["view", "create", "edit", "delete"] }
+    ],
+    "menu": [
+        { "key": "stores", "group": "Point of sale", "label": "Stores and tills", "icon": "bi-shop", "route": "admin.stores.index", "permission": "stores.view", "order": 74 }
+    ]
+}

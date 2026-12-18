@@ -1,0 +1,24 @@
+{
+    "name": "Catalog",
+    "slug": "catalog",
+    "description": "Products, variants (what is scanned, priced and stocked), barcodes, categories and GST rates for the point of sale.",
+    "version": "1.0.0",
+    "enabled": true,
+    "core": false,
+    "order": 71,
+    "central": false,
+    "tenant": true,
+    "permissions": [
+        { "key": "catalog", "label": "Catalog", "actions": ["view", "create", "edit", "delete"] }
+    ],
+    "menu": [
+        {
+            "key": "catalog", "group": "Point of sale", "label": "Catalog", "icon": "bi-box-seam", "permission": "catalog.view", "order": 72,
+            "children": [
+                { "key": "catalog.products", "label": "Products", "route": "admin.catalog.products.index", "permission": "catalog.view" },
+                { "key": "catalog.categories", "label": "Categories", "route": "admin.catalog.categories.index", "permission": "catalog.view" },
+                { "key": "catalog.taxes", "label": "GST rates", "route": "admin.catalog.tax-rates.index", "permission": "catalog.view" }
+            ]
+        }
+    ]
+}
