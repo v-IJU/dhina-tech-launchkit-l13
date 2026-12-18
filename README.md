@@ -9,6 +9,7 @@ Laravel 13 / PHP 8.4 starter that every Dhina Technologies client project begins
 - **Customer accounts**: website sign-up / sign-in / My account with two-factor, managed from the admin panel
 - **AI & MCP**: an MCP server at `/mcp` so Claude, ChatGPT, Cursor… can work with the site's data, and an in-panel assistant on the Laravel AI SDK. Same tools, same permissions, off by default
 - **REST API** with Sanctum tokens: staff API `/api/v1`, customer app API `/api/v1/shop`, interactive docs at `/docs/api`, versioning (`/api/v2`) built in
+- **Point of sale**: offline-first billing counters at `/pos` (Indian GST, barcodes, split payments, returns, shifts), stores and tills, products with variants, stock ledger, sales and price-check reports. Full guide: [POS.md](POS.md)
 - **Modules**: every feature is a folder in `app/Modules`; `php artisan make:module` generates a full CRUD (list with search, filters, export, import, trash, permissions, menu, optional website pages and API)
 - **Two modes, same code**: **single business** (default) or **SaaS** (many companies, a database each, plans, Razorpay + Stripe billing, signup with trial). One line in `.env` decides.
 - **Ops**: Docker Compose for local, `compose.prod.yaml` + `./deploy.sh` (health check, automatic rollback) for servers, Horizon queues, Reverb WebSockets, scheduler, error log with alerts, log viewer, uploads on the server or S3
@@ -27,6 +28,7 @@ No Filament, Livewire or Nova: controllers, Blade views and form requests you ca
 | Build a mobile app / frontend against the API | [API_GUIDE.md](API_GUIDE.md) + `/docs/api` |
 | Support tickets from Gmail / Outlook / IMAP, one-click mailbox connect | [INTEGRATIONS.md](INTEGRATIONS.md) |
 | Website chat bubble + chat bot → tickets: setup, how it works, debugging | [WEBSITE_CHAT.md](WEBSITE_CHAT.md) |
+| Point of sale: stores, tills, offline billing with GST, stock, reports, debugging | [POS.md](POS.md) |
 | Starting client projects from LaunchKit and pulling LaunchKit updates into them (GitHub / GitLab) | [CLIENT_PROJECTS.md](CLIENT_PROJECTS.md) |
 | Separate React / Next.js website using LaunchKit as CMS (headless) | [HEADLESS.md](HEADLESS.md) + frontend starter [dhina-tech-launchkit-next](https://github.com/v-IJU/dhina-tech-launchkit-next) |
 | Connect AI clients (MCP), the AI assistant, add AI tools | [AI.md](AI.md) |
